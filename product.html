@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Fit — تفاصيل الموديل</title>
+  <link rel="icon" type="image/png" href="./images/superfit-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css?v=5">
+  <script src="./js/prefs.js?v=5"></script>
+  <style>
+    .pd-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 72px; }
+    .pd-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .pd-crumb a { color: var(--muted); text-decoration: none; }
+    .pd-crumb a:hover { color: var(--gold); }
+    .pd-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 40px; align-items: start; }
+    .pd-gallery { display: grid; gap: 14px; }
+    .pd-main-box { position: relative; border-radius: 20px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); aspect-ratio: 4/5; }
+    .pd-main-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+    .pd-badge { position: absolute; top: 14px; right: 14px; background: var(--gold); color: #111; font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+    [dir="ltr"] .pd-badge { right: auto; left: 14px; }
+    .pd-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+    .pd-thumb { border: 2px solid var(--border); border-radius: 12px; overflow: hidden; aspect-ratio: 4/5; padding: 0; background: var(--surface); cursor: pointer; opacity: .72; transition: all .2s ease; }
+    .pd-thumb.active, .pd-thumb:hover { border-color: var(--gold); opacity: 1; }
+    .pd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pd-info { display: grid; gap: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; }
+    .pd-cat { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--gold); text-transform: uppercase; }
+    .pd-title { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.25; }
+    .pd-prices { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 800; }
+    .pd-prices .price-reg { font-size: 16px; color: var(--muted); text-decoration: line-through; font-weight: 600; }
+    .pd-stock { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; width: fit-content; background: rgba(22,163,74,.14); color: #22c55e; border: 1px solid rgba(22,163,74,.3); }
+    .pd-stock.low { background: rgba(217,119,6,.14); color: #f59e0b; border-color: rgba(217,119,6,.3); }
+    .pd-stock.out { background: rgba(220,38,38,.14); color: #ef4444; border-color: rgba(220,38,38,.3); }
+    .pd-desc { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .pd-label { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: block; color: var(--text); }
+    .pd-colors { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pd-color { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; transition: transform .15s, border-color .15s; }
+    .pd-color.active { border-color: var(--gold); transform: scale(1.12); box-shadow: 0 0 0 2px var(--bg) inset; }
+    .pd-sizes { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pd-size { min-width: 52px; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; transition: all .15s; }
+    .pd-size.active { background: var(--gold); color: #111; border-color: var(--gold); }
+    .pd-qty-row { display: flex; align-items: center; gap: 12px; }
+    .pd-qty { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); overflow: hidden; }
+    .pd-qty button { width: 40px; height: 42px; border: 0; background: transparent; color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; }
+    .pd-qty span { min-width: 36px; text-align: center; font-weight: 700; }
+    .pd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+    .pd-btn { height: 50px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; border: 1px solid var(--border); transition: all .2s; }
+    .pd-btn.add { background: var(--bg); color: var(--text); border-color: var(--gold); }
+    .pd-btn.add:hover { background: rgba(212,175,55,.12); }
+    .pd-btn.order { background: var(--gold); color: #111; border-color: var(--gold); }
+    .pd-btn.order:hover { filter: brightness(1.06); }
+    .pd-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .pd-cart-link { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; color: var(--text); text-decoration: none; }
+    .pd-cart-link strong { color: var(--gold); }
+    .pd-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
+    .pd-perks div { background: var(--bg); padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); }
+    .pd-related { margin-top: 64px; }
+    .pd-related-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 20px; }
+    .pd-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #161616; color: #f5f2eb; border: 1px solid var(--gold); padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; z-index: 1200; opacity: 0; pointer-events: none; transition: all .25s ease; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+    .pd-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 900px) {
+      .pd-grid { grid-template-columns: 1fr; gap: 22px; }
+      .pd-related-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    }
+    @media (max-width: 560px) {
+      .pd-wrap { padding: 16px 14px 56px; }
+      .pd-info { padding: 18px; border-radius: 16px; }
+      .pd-actions { grid-template-columns: 1fr; }
+      .pd-perks { grid-template-columns: 1fr; text-align: start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="./index.html" class="logo-link" aria-label="Super Fit">
+        <img src="./images/superfit-wordmark.png" alt="Super Fit">
+      </a>
+      <ul class="nav-links">
+        <li><a href="./index.html" data-i18n="nav_home">الرئيسية</a></li>
+        <li><a href="./index.html#shop-the-look" data-i18n="nav_look">تسوق الإطلالة</a></li>
+        <li><a href="./index.html#arrivals" data-i18n="nav_w26">شتاء 26</a></li>
+        <li><a href="./index.html#winter25" data-i18n="nav_w25">شتاء 25</a></li>
+        <li><a href="./index.html#summer" data-i18n="nav_summer">الصيف</a></li>
+        <li><a href="./checkout.html" id="navCheckout">صفحة الطلب</a></li>
+        <li><a href="./dashboard.html" data-i18n="nav_dash">لوحة التحكم</a></li>
+      </ul>
+      <div class="header-actions">
+        <button class="pref-btn" data-theme-toggle aria-label="Toggle Theme">بيج فاتح</button>
+        <button class="pref-btn" data-lang-toggle aria-label="Switch Language">EN</button>
+        <a class="icon-btn" href="./checkout.html" aria-label="Cart" title="السلة وإتمام الطلب">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="menu-toggle-btn" data-drawer-open aria-label="القائمة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="القائمة الجانبية">
+    <div class="mobile-drawer-head">
+      <img src="./images/superfit-wordmark.png" alt="Super Fit">
+      <button class="drawer-close-btn" data-drawer-close aria-label="إغلاق">&times;</button>
+    </div>
+    <ul class="mobile-drawer-nav">
+      <li><a href="./index.html" data-i18n="nav_home">الرئيسية</a></li>
+      <li><a href="./index.html#arrivals" data-i18n="nav_w26">شتاء 26</a></li>
+      <li><a href="./index.html#winter25" data-i18n="nav_w25">شتاء 25</a></li>
+      <li><a href="./index.html#summer" data-i18n="nav_summer">الصيف</a></li>
+      <li><a href="./checkout.html">السلة وصفحة الطلب</a></li>
+      <li><a href="./dashboard.html" data-i18n="nav_dash">لوحة التحكم</a></li>
+    </ul>
+    <div class="mobile-drawer-foot">
+      <button class="pref-btn" data-theme-toggle>بيج فاتح</button>
+      <button class="pref-btn" data-lang-toggle>EN</button>
+    </div>
+  </aside>
+
+  <main class="pd-wrap">
+    <nav class="pd-crumb" id="pdCrumb">
+      <a href="./index.html" id="crumbHome">الرئيسية</a>
+      <span>/</span>
+      <span id="crumbCat">...</span>
+      <span>/</span>
+      <strong id="crumbTitle">...</strong>
+    </nav>
+
+    <div class="pd-grid">
+      <div class="pd-gallery">
+        <div class="pd-main-box">
+          <span class="pd-badge" id="pdBadge" style="display:none"></span>
+          <img id="pdMainImg" src="" alt="">
+        </div>
+        <div class="pd-thumbs" id="pdThumbs"></div>
+      </div>
+
+      <div class="pd-info">
+        <span class="pd-cat" id="pdCat">SUPER FIT</span>
+        <h1 class="pd-title" id="pdTitle">...</h1>
+        <div class="pd-prices" id="pdPrices"></div>
+        <div class="pd-stock" id="pdStock">متاح في المخزون</div>
+        <p class="pd-desc" id="pdDesc"></p>
+
+        <div id="pdColorWrap">
+          <span class="pd-label" id="lblColor">اللون</span>
+          <div class="pd-colors" id="pdColors"></div>
+        </div>
+
+        <div>
+          <span class="pd-label" id="lblSize">المقاس</span>
+          <div class="pd-sizes" id="pdSizes">
+            <button type="button" class="pd-size" data-size="S">S</button>
+            <button type="button" class="pd-size active" data-size="M">M</button>
+            <button type="button" class="pd-size" data-size="L">L</button>
+            <button type="button" class="pd-size" data-size="XL">XL</button>
+          </div>
+        </div>
+
+        <div class="pd-qty-row">
+          <span class="pd-label" id="lblQty" style="margin:0">الكمية:</span>
+          <div class="pd-qty">
+            <button type="button" id="qtyMinus">-</button>
+            <span id="qtyVal">1</span>
+            <button type="button" id="qtyPlus">+</button>
+          </div>
+        </div>
+
+        <div class="pd-actions">
+          <button type="button" class="pd-btn add" id="btnAddCart">أضف إلى السلة</button>
+          <button type="button" class="pd-btn order" id="btnOrderNow">اطلب الآن</button>
+        </div>
+
+        <a href="./checkout.html" class="pd-cart-link" id="pdCartLink">
+          <span id="cartLinkTxt">الانتقال إلى صفحة السلة وإتمام الطلب</span>
+          <strong id="cartLinkCount">0 قطعة &larr;</strong>
+        </a>
+
+        <div class="pd-perks" id="pdPerks">
+          <div>دفع متعدد (كاش / إنستا / فيزا / عند الاستلام)</div>
+          <div>شحن سريع لجميع المحافظات</div>
+          <div>استبدال واسترجاع خلال 14 يوم</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="pd-related">
+      <h2 id="relHeading" style="margin:0;font-size:22px">موديلات أخرى قد تعجبك</h2>
+      <div class="pd-related-grid" id="pdRelated"></div>
+    </section>
+  </main>
+
+  <div class="pd-toast" id="pdToast"></div>
+
+  <script type="module">
+    import { DEFAULT_CATALOG } from "./js/catalog.js?v=4";
+    import { fetchCatalog, fetchSettings } from "./js/firebase.js?v=4";
+
+    const isAr = () => (window.SFPrefs ? window.SFPrefs.getLang() === "ar" : true);
+    const num = (s) => parseFloat(String(s || "0").replace(/[^0-9.]/g, "")) || 0;
+    const fmt = (n) => (isAr()
+      ? Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م"
+      : "LE " + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
+    const getCart = () => { try { return JSON.parse(localStorage.getItem("superfit_cart") || "[]"); } catch { return []; } };
+    const saveCart = (c) => { localStorage.setItem("superfit_cart", JSON.stringify(c)); syncCartBadge(); };
+    function syncCartBadge() {
+      const c = getCart();
+      const totalQty = c.reduce((s, x) => s + Number(x.qty || 1), 0);
+      document.getElementById("cartCount").textContent = totalQty;
+      document.getElementById("cartLinkCount").textContent = isAr() ? `${totalQty} قطعة ←` : `${totalQty} items →`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("pdToast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const pid = params.get("id") || "";
+
+    let catalog = [];
+    try { catalog = JSON.parse(localStorage.getItem("superfit_dash_products") || "[]"); } catch {}
+    if (!Array.isArray(catalog) || !catalog.length) catalog = DEFAULT_CATALOG;
+
+    let product = catalog.find((p) => p.id === pid) || DEFAULT_CATALOG.find((p) => p.id === pid) || catalog[0];
+    let selectedSize = "M";
+    let selectedColor = (product.colors && product.colors[0]) || "";
+    let qty = 1;
+
+    function applyLangLabels() {
+      const ar = isAr();
+      document.getElementById("crumbHome").textContent = ar ? "الرئيسية" : "Home";
+      document.getElementById("navCheckout").textContent = ar ? "صفحة الطلب" : "Checkout";
+      document.getElementById("lblColor").textContent = ar ? "اللون" : "Color";
+      document.getElementById("lblSize").textContent = ar ? "المقاس" : "Size";
+      document.getElementById("lblQty").textContent = ar ? "الكمية:" : "Qty:";
+      document.getElementById("btnAddCart").textContent = ar ? "أضف إلى السلة" : "Add to Cart";
+      document.getElementById("btnOrderNow").textContent = ar ? "اطلب الآن" : "Order Now";
+      document.getElementById("cartLinkTxt").textContent = ar ? "الانتقال إلى صفحة السلة وإتمام الطلب" : "Go to Cart & Checkout Page";
+      document.getElementById("relHeading").textContent = ar ? "موديلات أخرى قد تعجبك" : "More Styles You May Like";
+      document.getElementById("pdPerks").innerHTML = ar
+        ? "<div>دفع متعدد (كاش / إنستا / فيزا / عند الاستلام)</div><div>شحن سريع لجميع المحافظات</div><div>استبدال واسترجاع خلال 14 يوم</div>"
+        : "<div>Flexible Payment (Cash / InstaPay / Visa / COD)</div><div>Fast Nationwide Delivery</div><div>Easy 14-Day Exchange</div>";
+      syncCartBadge();
+    }
+
+    function renderProduct(p) {
+      product = p;
+      const ar = isAr();
+      document.title = `${p.title} — Super Fit`;
+      const catLabel = window.SFPrefs ? window.SFPrefs.translateCat(p.cat) : p.cat;
+      document.getElementById("crumbCat").textContent = catLabel;
+      document.getElementById("crumbTitle").textContent = p.title;
+      document.getElementById("pdCat").textContent = (ar ? "سوبر فيت • " : "SUPER FIT • ") + catLabel;
+      document.getElementById("pdTitle").textContent = p.title;
+
+      const defEn = "Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing.";
+      document.getElementById("pdDesc").textContent = (ar && (!p.desc || p.desc === defEn))
+        ? "خامة فاخرة ثقيلة بقصّة أوفرسايز مريحة، وخياطة متقنة وتفاصيل أنيقة تناسب الاستخدام اليومي."
+        : (p.desc || defEn);
+
+      const priceHtml = p.reg && Number(p.reg) > Number(p.price)
+        ? `<span class="price-sale">${fmt(p.price)}</span><span class="price-reg">${fmt(p.reg)}</span>`
+        : `<span class="price-sale">${fmt(p.price)}</span>`;
+      document.getElementById("pdPrices").innerHTML = priceHtml;
+
+      const badge = document.getElementById("pdBadge");
+      if (p.reg && Number(p.reg) > Number(p.price)) {
+        const pct = Math.round((1 - Number(p.price) / Number(p.reg)) * 100);
+        badge.textContent = ar ? `خصم ${pct}%` : `SAVE ${pct}%`;
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      const st = Number(p.stock ?? 25);
+      const stEl = document.getElementById("pdStock");
+      const addBtn = document.getElementById("btnAddCart");
+      const ordBtn = document.getElementById("btnOrderNow");
+      if (st <= 0) {
+        stEl.className = "pd-stock out";
+        stEl.textContent = ar ? "نفدت الكمية" : "Sold Out";
+        addBtn.disabled = true;
+        ordBtn.disabled = true;
+      } else if (st <= 5) {
+        stEl.className = "pd-stock low";
+        stEl.textContent = ar ? `متبقي ${st} قطع فقط` : `Only ${st} left in stock`;
+        addBtn.disabled = false;
+        ordBtn.disabled = false;
+      } else {
+        stEl.className = "pd-stock";
+        stEl.textContent = ar ? "متاح في المخزون" : "In Stock & Ready to Ship";
+        addBtn.disabled = false;
+        ordBtn.disabled = false;
+      }
+
+      // Gallery images
+      const imgs = [p.img, p.img2, ...(Array.isArray(p.gallery) ? p.gallery : [])].filter(Boolean);
+      const uniqueImgs = [...new Set(imgs)];
+      const mainImg = document.getElementById("pdMainImg");
+      mainImg.src = uniqueImgs[0] || "./images/superfit-logo.jpg";
+      mainImg.alt = p.title;
+
+      const thumbsEl = document.getElementById("pdThumbs");
+      thumbsEl.innerHTML = uniqueImgs.map((src, idx) =>
+        `<button type="button" class="pd-thumb ${idx === 0 ? "active" : ""}" data-src="${src}"><img src="${src}" alt="${p.title}"></button>`
+      ).join("");
+      thumbsEl.querySelectorAll(".pd-thumb").forEach((b) => {
+        b.addEventListener("click", () => {
+          thumbsEl.querySelectorAll(".pd-thumb").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          mainImg.src = b.dataset.src;
+        });
+      });
+
+      // Colors
+      const colors = Array.isArray(p.colors) && p.colors.length ? p.colors : ["#000000"];
+      selectedColor = colors[0];
+      const colorsEl = document.getElementById("pdColors");
+      colorsEl.innerHTML = colors.map((c, idx) =>
+        `<button type="button" class="pd-color ${idx === 0 ? "active" : ""}" data-color="${c}" style="background:${c}" aria-label="${c}"></button>`
+      ).join("");
+      colorsEl.querySelectorAll(".pd-color").forEach((b) => {
+        b.addEventListener("click", () => {
+          colorsEl.querySelectorAll(".pd-color").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          selectedColor = b.dataset.color;
+        });
+      });
+
+      // Related
+      const rel = catalog.filter((x) => x.id !== p.id && x.visible !== false).slice(0, 4);
+      document.getElementById("pdRelated").innerHTML = rel.map((r) => `
+        <a href="./product.html?id=${encodeURIComponent(r.id)}" class="product-card" style="text-decoration:none;color:inherit;display:block">
+          <div class="product-media">
+            <img class="primary" src="${r.img}" alt="${r.title}">
+            <img class="secondary" src="${r.img2 || r.img}" alt="${r.title}">
+          </div>
+          <div class="product-info">
+            <span class="product-cat">${window.SFPrefs ? window.SFPrefs.translateCat(r.cat) : r.cat}</span>
+            <h3 class="product-title">${r.title}</h3>
+            <div class="product-prices"><span class="price-sale">${fmt(r.price)}</span></div>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    document.querySelectorAll(".pd-size").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".pd-size").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        selectedSize = b.dataset.size;
+      });
+    });
+
+    document.getElementById("qtyMinus").addEventListener("click", () => {
+      qty = Math.max(1, qty - 1);
+      document.getElementById("qtyVal").textContent = qty;
+    });
+    document.getElementById("qtyPlus").addEventListener("click", () => {
+      qty = Math.min(20, qty + 1);
+      document.getElementById("qtyVal").textContent = qty;
+    });
+
+    function addCurrentToCart() {
+      const cart = getCart();
+      const existing = cart.find((x) => x.pid === product.id && x.size === selectedSize && x.color === selectedColor);
+      if (existing) {
+        existing.qty = Number(existing.qty || 1) + qty;
+      } else {
+        cart.push({
+          pid: product.id,
+          title: product.title,
+          price: fmt(product.price),
+          priceNum: Number(product.price),
+          img: product.img,
+          size: selectedSize,
+          color: selectedColor,
+          qty,
+        });
+      }
+      saveCart(cart);
+    }
+
+    document.getElementById("btnAddCart").addEventListener("click", () => {
+      addCurrentToCart();
+      showToast(isAr() ? "تمت إضافة الموديل إلى السلة ✓" : "Added to cart ✓");
+    });
+
+    document.getElementById("btnOrderNow").addEventListener("click", () => {
+      addCurrentToCart();
+      location.href = "./checkout.html";
+    });
+
+    applyLangLabels();
+    renderProduct(product);
+    window.addEventListener("sf:lang", () => { applyLangLabels(); renderProduct(product); });
+
+    // Sync live catalog from Firebase if available
+    (async () => {
+      try {
+        const [remoteCat] = await Promise.all([fetchCatalog().catch(() => null), fetchSettings().catch(() => null)]);
+        if (Array.isArray(remoteCat) && remoteCat.length) {
+          catalog = remoteCat;
+          const found = catalog.find((p) => p.id === pid);
+          if (found) renderProduct(found);
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

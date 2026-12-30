@@ -1,0 +1,9 @@
+{
+  "name": "projects/129487182461/installations/fvZxRVzAMwdgZxivXUUU9E",
+  "fid": "fvZxRVzAMwdgZxivXUUU9E",
+  "refreshToken": "3_AS3qfwItc4BfUq09TTimwYs8IQ5WWeXCj1XxiiZrZF18pe0UxJepQd2AMisw4xSS0oKJntPQqISMkPx50Uzi6xvCoGsBAm0Fp2bkG2wZa9cnJjg",
+  "authToken": {
+    "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBJZCI6IjE6MTI5NDg3MTgyNDYxOndlYjo4MjIwZGJjMDYxMzA1YmY2NWEyZjE0IiwiZXhwIjoxNzk5MjI4NDA5LCJmaWQiOiJmdlp4UlZ6QU13ZGdaeGl2WFVVVTlFIiwicHJvamVjdE51bWJlciI6MTI5NDg3MTgyNDYxfQ.AB2LPV8wRQIgH6VHqn5bJQy68yNDZDTiMcOaxSLPFnNbFe61Z9CJjwsCIQDz1vTnJyVzCOAeSymK3F9yhT5lVUmvdWk2P1JzJRsYOg",
+    "expiresIn": "604800s"
+  }
+}
