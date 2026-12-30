@@ -22,7 +22,7 @@ import {
 const firebaseConfig = {
   apiKey: "AIzaSyDjPTdoEJcWd7Y4zGkkfQmace3TXVWgNHg",
   authDomain: "tast-b91f3.firebaseapp.com",
-  projectId: "tast-b91f3.firebasestorage.app".replace(".firebasestorage.app", "") === "tast-b91f3" ? "tast-b91f3" : "tast-b91f3",
+  projectId: "tast-b91f3",
   storageBucket: "tast-b91f3.firebasestorage.app",
   messagingSenderId: "129487182461",
   appId: "1:129487182461:web:8220dbc061305bf65a2f14",
@@ -211,11 +211,23 @@ const SESSION_KEY = "superfit_admin_session";
 export async function fetchAdminCreds() {
   let remote = null;
   try {
+    const ref = doc(db, "settings", "admin_auth");
     const s = await Promise.race([
-      getDoc(doc(db, "settings", "admin_auth")),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2500)),
+      getDoc(ref),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500)),
     ]);
-    if (s.exists()) remote = s.data();
+    if (s.exists()) {
+      remote = s.data();
+    } else {
+      // Seed default admin credentials in Firestore backend if not created yet
+      const seed = {
+        username: SITE_CONFIG.DEFAULT_ADMIN.username,
+        password: String(SITE_CONFIG.DEFAULT_ADMIN.password),
+        updatedAt: Date.now(),
+      };
+      await setDoc(ref, seed, { merge: true }).catch(() => {});
+      remote = seed;
+    }
   } catch {}
   const local = lsGet(CREDS_KEY, null);
   const creds = {
@@ -239,12 +251,9 @@ export async function saveAdminCreds({ username, password }) {
 export async function adminLogin(username, password) {
   const u = String(username).trim().toLowerCase();
   const p = String(password);
-  const isDefault =
-    u === SITE_CONFIG.DEFAULT_ADMIN.username.toLowerCase() &&
-    p === String(SITE_CONFIG.DEFAULT_ADMIN.password);
   const creds = await fetchAdminCreds();
-  if (isDefault || (u === creds.username.toLowerCase() && p === creds.password)) {
-    const sess = { username: isDefault ? SITE_CONFIG.DEFAULT_ADMIN.username : creds.username, email: u, at: Date.now() };
+  if (u === creds.username.toLowerCase() && p === creds.password) {
+    const sess = { username: creds.username, email: creds.username, at: Date.now() };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
     return sess;
   }
@@ -263,7 +272,17 @@ export function getAdminSession() {
 // ---- Settings ----
 export async function fetchSettings() {
   let remote = null;
-  try { const s = await getDoc(doc(db, "settings", "store")); if (s.exists()) remote = s.data(); } catch {}
+  try {
+    const ref = doc(db, "settings", "store");
+    const s = await getDoc(ref);
+    if (s.exists()) {
+      remote = s.data();
+    } else {
+      const seed = cleanObj({ ...SITE_CONFIG.DEFAULT_SETTINGS, updatedAt: Date.now() });
+      await setDoc(ref, seed, { merge: true }).catch(() => {});
+      remote = seed;
+    }
+  } catch {}
   return { ...SITE_CONFIG.DEFAULT_SETTINGS, ...lsGet("superfit_settings", {}), ...(remote || {}) };
 }
 export async function saveSettings(s) {
@@ -272,6 +291,8 @@ export async function saveSettings(s) {
 }
 
 // ---- Products ----
+import { DEFAULT_CATALOG } from "./catalog.js";
+
 export async function fetchCatalog() {
   let remote = null;
   try { remote = await listAll("products"); } catch (e) { console.warn("fetchCatalog remote:", e.message); }
@@ -286,6 +307,16 @@ export async function fetchCatalog() {
     const merged = [...map.values()];
     lsSet("superfit_dash_products", merged);
     return merged;
+  }
+  // Auto-seed default catalog into Firestore if products collection is empty
+  if (Array.isArray(remote) && remote.length === 0 && DEFAULT_CATALOG.length) {
+    try {
+      await Promise.all(
+        DEFAULT_CATALOG.map((p) => setDoc(doc(db, "products", p.id), cleanObj({ ...p, updatedAtMs: Date.now() }), { merge: true }))
+      );
+      lsSet("superfit_dash_products", DEFAULT_CATALOG);
+      return DEFAULT_CATALOG;
+    } catch {}
   }
   return local;
 }

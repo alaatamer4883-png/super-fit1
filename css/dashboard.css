@@ -18,6 +18,7 @@ img { max-width: 100%; display: block; }
 .gate-card h1 { font-size: 20px; margin: 10px 0 4px; letter-spacing: .04em; }
 .gate-card p { color: var(--muted); margin: 0 0 22px; font-size: 13px; }
 .gate-card .field { text-align: left; margin-bottom: 14px; }
+[dir="rtl"] .gate-card .field { text-align: right; }
 .gate-note { margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.6; }
 .gate-err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 10px; }
 

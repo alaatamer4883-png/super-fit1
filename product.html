@@ -196,9 +196,16 @@
 
   <div class="pd-toast" id="pdToast"></div>
 
-  <script type="module">
-    import { DEFAULT_CATALOG } from "./js/catalog.js?v=4";
-    import { fetchCatalog, fetchSettings } from "./js/firebase.js?v=4";
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div data-i18n="ft_copy">© 2026 سوبر فيت (Super Fit). جميع الحقوق محفوظة.</div>
+    </div>
+  </footer>
+
+  <script src="./js/catalog-data.js"></script>
+  <script>
+    (function () {
+    const DEFAULT_CATALOG = window.SF_DEFAULT_CATALOG || [];
 
     const isAr = () => (window.SFPrefs ? window.SFPrefs.getLang() === "ar" : true);
     const num = (s) => parseFloat(String(s || "0").replace(/[^0-9.]/g, "")) || 0;
@@ -396,7 +403,17 @@
 
     document.getElementById("btnOrderNow").addEventListener("click", () => {
       addCurrentToCart();
-      location.href = "./checkout.html";
+      const item = {
+        pid: product.id,
+        title: product.title,
+        price: fmt(product.price),
+        priceNum: Number(product.price),
+        img: product.img,
+        size: selectedSize,
+        color: selectedColor,
+        qty,
+      };
+      location.href = "./checkout.html?add=" + encodeURIComponent(JSON.stringify(item));
     });
 
     applyLangLabels();
@@ -404,15 +421,21 @@
     window.addEventListener("sf:lang", () => { applyLangLabels(); renderProduct(product); });
 
     // Sync live catalog from Firebase if available
-    (async () => {
-      try {
-        const [remoteCat] = await Promise.all([fetchCatalog().catch(() => null), fetchSettings().catch(() => null)]);
-        if (Array.isArray(remoteCat) && remoteCat.length) {
-          catalog = remoteCat;
-          const found = catalog.find((p) => p.id === pid);
-          if (found) renderProduct(found);
-        }
-      } catch {}
+    if (location.protocol !== "file:") {
+      import("./js/firebase.js?v=4").then(async (fb) => {
+        try {
+          const [remoteCat] = await Promise.all([
+            fb.fetchCatalog ? fb.fetchCatalog().catch(() => null) : null,
+            fb.fetchSettings ? fb.fetchSettings().catch(() => null) : null
+          ]);
+          if (Array.isArray(remoteCat) && remoteCat.length) {
+            catalog = remoteCat;
+            const found = catalog.find((p) => p.id === pid);
+            if (found) renderProduct(found);
+          }
+        } catch {}
+      }).catch(() => {});
+    }
     })();
   </script>
 </body>

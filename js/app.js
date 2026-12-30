@@ -82,9 +82,17 @@ document.addEventListener('click', (e) => {
 
 document.querySelectorAll('.shop-outfit-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    cart.push({ title: btn.dataset.title + (isAr() ? ' (طقم كامل)' : ' (Full Outfit)'), price: btn.dataset.price, img: btn.dataset.img, size: isAr() ? 'طقم' : 'Set', qty: 1 });
+    const item = {
+      title: btn.dataset.title + (isAr() ? ' (طقم كامل)' : ' (Full Outfit)'),
+      price: btn.dataset.price,
+      priceNum: num(btn.dataset.price),
+      img: btn.dataset.img,
+      size: isAr() ? 'طقم' : 'Set',
+      qty: 1
+    };
+    cart.push(item);
     syncCart();
-    location.href = './checkout.html';
+    location.href = './checkout.html?add=' + encodeURIComponent(JSON.stringify(item));
   });
 });
 
@@ -98,9 +106,10 @@ document.querySelectorAll('.size-btn').forEach((b) => {
 document.getElementById('qvAdd').addEventListener('click', () => {
   if (!currentItem) return;
   const size = document.querySelector('.size-btn.active')?.textContent || 'M';
-  cart.push({ ...currentItem, size, qty: 1 });
+  const item = { ...currentItem, priceNum: num(currentItem.price), size, qty: 1 };
+  cart.push(item);
   syncCart();
-  location.href = './checkout.html';
+  location.href = './checkout.html?add=' + encodeURIComponent(JSON.stringify(item));
 });
 
 document.getElementById('qvClose').addEventListener('click', () => qvModal.classList.remove('open'));
