@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Role-Based Access Control: Only the single Owner document in /admins/{uid}
+    function isOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "owner";
+    }
+
+    function isStaffOrOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ["owner", "cashier"];
+    }
+
+    // Admins / Owner role table:
+    // Authenticated user can only read their own role doc; client writes are completely blocked
+    // so NO visitor or customer can ever create an Owner account.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Storefront catalog, offers, sections, settings:
+    // Public can read; ONLY Owner can create, update, or delete.
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /offers/{offerId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /sections/{sectionId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /store_meta/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /coupons/{code} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Orders: Customers can create new orders; Owner or Cashier can read/update; ONLY Owner can delete.
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read, update: if isStaffOrOwner();
+      allow delete: if isOwner();
+    }
+
+    // Returns PIN hash & security config: ONLY Owner can read or change the PIN.
+    match /security/{docId} {
+      allow read, write: if isOwner();
+    }
+
+    // Returns Audit Log: Staff/Owner can append & read logs; nobody can edit or delete history.
+    match /returns_audit/{logId} {
+      allow create, read: if isStaffOrOwner();
+      allow update, delete: if false;
+    }
+
+    // Customers: Owner can manage all; signed-in customer can only access their own doc.
+    match /customers/{uid} {
+      allow read, write: if isOwner() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    // Newsletter: Visitors can subscribe; ONLY Owner can view or delete subscribers.
+    match /newsletter/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isOwner();
+    }
+  }
+}

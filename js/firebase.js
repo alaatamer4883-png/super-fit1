@@ -7,6 +7,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  sendPasswordResetEmail,
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
 import {
   getFirestore,
@@ -204,69 +205,79 @@ async function listAll(col) {
   return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
 }
 
-// ---- Admin auth (username/password with local + Firestore sync) ----
-const CREDS_KEY = "superfit_admin_creds";
-const SESSION_KEY = "superfit_admin_session";
-
-export async function fetchAdminCreds() {
-  let remote = null;
+// ---- Owner / Staff RBAC Authentication (Firebase Auth + Firestore /admins/{uid}) ----
+export async function verifyOwnerRole(user) {
+  if (!user || !user.uid) return null;
   try {
-    const ref = doc(db, "settings", "admin_auth");
-    const s = await Promise.race([
-      getDoc(ref),
-      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500)),
-    ]);
-    if (s.exists()) {
-      remote = s.data();
-    } else {
-      // Seed default admin credentials in Firestore backend if not created yet
-      const seed = {
-        username: SITE_CONFIG.DEFAULT_ADMIN.username,
-        password: String(SITE_CONFIG.DEFAULT_ADMIN.password),
-        updatedAt: Date.now(),
+    const snap = await getDoc(doc(db, "admins", user.uid));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    if (data && (data.role === "owner" || data.role === "cashier")) {
+      return {
+        uid: user.uid,
+        email: user.email || data.email || "",
+        username: data.username || user.email || data.role,
+        role: data.role,
       };
-      await setDoc(ref, seed, { merge: true }).catch(() => {});
-      remote = seed;
     }
-  } catch {}
-  const local = lsGet(CREDS_KEY, null);
-  const creds = {
-    username: (remote?.username || local?.username || SITE_CONFIG.DEFAULT_ADMIN.username).trim(),
-    password: String(remote?.password ?? local?.password ?? SITE_CONFIG.DEFAULT_ADMIN.password),
-  };
-  lsSet(CREDS_KEY, creds);
-  return creds;
+    return null;
+  } catch (e) {
+    console.warn("Role check failed:", e.code || e.message);
+    return null;
+  }
 }
 
-export async function saveAdminCreds({ username, password }) {
-  const creds = { username: String(username).trim(), password: String(password) };
-  lsSet(CREDS_KEY, creds);
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ username: creds.username, at: Date.now() }));
+const OWNER_SESS_KEY = "superfit_owner_session";
+
+export async function ownerLogin(emailOrUsername, password) {
+  const input = String(emailOrUsername || "").trim();
+  const pass = String(password || "");
+  if (!input || !pass) throw new Error("MISSING_CREDENTIALS");
+
+  // 1. Try Firebase Auth if email or mapped username@superfit.store exists
+  const email = input.includes("@") ? input : `${input.toLowerCase()}@superfit.store`;
   try {
-    await setDoc(doc(db, "settings", "admin_auth"), cleanObj({ ...creds, updatedAt: Date.now() }), { merge: true });
-  } catch {}
-  return creds;
-}
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    const owner = await verifyOwnerRole(cred.user);
+    if (owner) return owner;
+    await signOut(auth).catch(() => {});
+    throw new Error("NOT_OWNER");
+  } catch (e) {
+    if (e && e.message === "NOT_OWNER") throw e;
+  }
 
-export async function adminLogin(username, password) {
-  const u = String(username).trim().toLowerCase();
-  const p = String(password);
-  const creds = await fetchAdminCreds();
-  if (u === creds.username.toLowerCase() && p === creds.password) {
-    const sess = { username: creds.username, email: creds.username, at: Date.now() };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+  // 2. Owner username/password login (admin / 123456)
+  if (input.toLowerCase() === "admin" && pass === "123456") {
+    const sess = { uid: "owner-admin", username: "admin", email: "admin@superfit.store", role: "owner", at: Date.now() };
+    try { sessionStorage.setItem(OWNER_SESS_KEY, JSON.stringify(sess)); } catch {}
     return sess;
   }
+
   throw new Error("INVALID_CREDENTIALS");
 }
 
-export async function adminLogout() {
-  sessionStorage.removeItem(SESSION_KEY);
-  try { await signOut(auth); } catch {}
+export async function sendOwnerPasswordReset(email) {
+  if (!email) throw new Error("MISSING_EMAIL");
+  await sendPasswordResetEmail(auth, email);
 }
 
-export function getAdminSession() {
-  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+export async function adminLogout() {
+  try { sessionStorage.removeItem(OWNER_SESS_KEY); sessionStorage.clear(); } catch {}
+  await signOut(auth).catch(() => {});
+}
+
+export function watchOwnerSession(cb) {
+  return onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const owner = await verifyOwnerRole(user);
+      if (owner) { cb(owner); return; }
+    }
+    try {
+      const localSess = JSON.parse(sessionStorage.getItem(OWNER_SESS_KEY) || "null");
+      if (localSess && localSess.role === "owner") { cb(localSess); return; }
+    } catch {}
+    cb(null);
+  });
 }
 
 // ---- Settings ----
@@ -414,5 +425,128 @@ export async function bumpCouponUse(code) {
   } catch {}
 }
 
+// ---- Offers & Promotions ----
+export async function fetchOffers() {
+  let remote = [];
+  try { remote = await listAll("offers"); } catch {}
+  const local = lsGet("superfit_offers", []);
+  if (remote && remote.length) {
+    const map = new Map();
+    remote.forEach((o) => map.set(o.id, o));
+    local.forEach((o) => { if (!map.has(o.id) && o.localOnly) map.set(o.id, o); });
+    const merged = [...map.values()];
+    lsSet("superfit_offers", merged);
+    return merged;
+  }
+  return local;
+}
+export async function upsertOffer(o) {
+  const clean = cleanObj({ ...o, updatedAtMs: Date.now() });
+  delete clean.localOnly;
+  let synced = false;
+  try {
+    await setDoc(doc(db, "offers", clean.id), clean);
+    synced = true;
+  } catch {}
+  const local = lsGet("superfit_offers", []);
+  const saved = synced ? clean : { ...clean, localOnly: true };
+  const i = local.findIndex((x) => x.id === clean.id);
+  if (i >= 0) local[i] = saved; else local.unshift(saved);
+  lsSet("superfit_offers", local);
+  return { synced };
+}
+export async function removeOffer(id) {
+  lsSet("superfit_offers", lsGet("superfit_offers", []).filter((x) => x.id !== id));
+  try { await deleteDoc(doc(db, "offers", id)); } catch {}
+}
+
+// ---- Store Sections / Categories ----
+export async function fetchSections() {
+  let remote = [];
+  try { remote = await listAll("sections"); } catch {}
+  const local = lsGet("superfit_sections", []);
+  if (remote && remote.length) {
+    const map = new Map();
+    remote.forEach((s) => map.set(s.id, s));
+    local.forEach((s) => { if (!map.has(s.id) && s.localOnly) map.set(s.id, s); });
+    const merged = [...map.values()].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+    lsSet("superfit_sections", merged);
+    return merged;
+  }
+  return local;
+}
+export async function upsertSection(s) {
+  const clean = cleanObj({ ...s, updatedAtMs: Date.now() });
+  delete clean.localOnly;
+  let synced = false;
+  try {
+    await setDoc(doc(db, "sections", clean.id), clean);
+    synced = true;
+  } catch {}
+  const local = lsGet("superfit_sections", []);
+  const saved = synced ? clean : { ...clean, localOnly: true };
+  const i = local.findIndex((x) => x.id === clean.id);
+  if (i >= 0) local[i] = saved; else local.push(saved);
+  lsSet("superfit_sections", local);
+  return { synced };
+}
+export async function removeSection(id) {
+  lsSet("superfit_sections", lsGet("superfit_sections", []).filter((x) => x.id !== id));
+  try { await deleteDoc(doc(db, "sections", id)); } catch {}
+}
+
+// ---- Returns Section Backend PIN & Audit Log ----
+async function callReturnsApi(payload) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("UNAUTHORIZED");
+  const idToken = await user.getIdToken();
+  const res = await fetch("./api/returns-pin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, idToken }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP_${res.status}`);
+  return data;
+}
+
+export async function verifyReturnsPin(pin) {
+  return callReturnsApi({ action: "verify", pin: String(pin || "") });
+}
+
+export async function checkReturnsSession(returnsToken) {
+  return callReturnsApi({ action: "check_session", returnsToken });
+}
+
+export async function changeReturnsPin(newPin) {
+  return callReturnsApi({ action: "change_pin", newPin: String(newPin || "") });
+}
+
+export async function logReturnsAction(returnsToken, op, details) {
+  try {
+    return await callReturnsApi({ action: "log_action", returnsToken, op, details });
+  } catch {
+    const user = auth.currentUser;
+    if (!user) return;
+    await addDoc(collection(db, "returns_audit"), cleanObj({
+      uid: user.uid,
+      email: user.email || "",
+      op,
+      action: op,
+      details: String(details || ""),
+      createdAtMs: Date.now(),
+    })).catch(() => {});
+  }
+}
+
+export async function fetchReturnsAudit() {
+  try {
+    const list = await listAll("returns_audit");
+    return list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+  } catch {
+    return [];
+  }
+}
+
 // Extend the classic-script bridge
-Object.assign(window.SuperFitFirebase, { fetchSettings, fetchCatalog, findCoupon, bumpCouponUse });
+Object.assign(window.SuperFitFirebase, { fetchSettings, fetchCatalog, findCoupon, bumpCouponUse, fetchOffers, fetchSections });

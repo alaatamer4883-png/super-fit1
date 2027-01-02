@@ -42,6 +42,10 @@ document.addEventListener("DOMContentLoaded", applyDashChrome);
 const DEDUCT = ["Confirmed", "Processing", "Shipped", "Delivered"];
 const ICON = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V11z"/></svg>',
+  percent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+  layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
   box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
   users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-5.7"/></svg>',
@@ -51,7 +55,7 @@ const ICON = {
   money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2A2.5 2 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/></svg>',
 };
 
-export const state = { user: null, orders: [], customers: [], products: [], coupons: [], newsletter: [], admins: [], settings: { ...SITE_CONFIG.DEFAULT_SETTINGS }, seeded: false, view: "overview", knownOrders: null };
+export const state = { user: null, orders: [], customers: [], products: [], coupons: [], offers: [], sections: [], newsletter: [], admins: [], settings: { ...SITE_CONFIG.DEFAULT_SETTINGS }, seeded: false, view: "overview", knownOrders: null };
 const cur = () => state.settings.currency || "LE";
 export const money = (n) => `${cur()} ${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const fdate = (ms) => (ms ? new Date(ms).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-");
@@ -116,14 +120,15 @@ function normOrder(o) {
 export async function loadAll(silent = false) {
   if (!silent) busy(true);
   try {
-    const [orders, customers, catalog, coupons, news, settings, adminCreds] = await Promise.all([
+    const [orders, customers, catalog, coupons, offers, sections, news, settings] = await Promise.all([
       FB.fetchAllOrders().catch((e) => { fail(e, "Loading orders"); return []; }),
       FB.fetchAllCustomers().catch(() => []),
       FB.fetchCatalog().catch(() => []),
       FB.fetchCoupons().catch(() => []),
+      FB.fetchOffers ? FB.fetchOffers().catch(() => []) : [],
+      FB.fetchSections ? FB.fetchSections().catch(() => []) : [],
       FB.fetchNewsletterList().catch(() => []),
       FB.fetchSettings().catch(() => state.settings),
-      FB.fetchAdminCreds().catch(() => SITE_CONFIG.DEFAULT_ADMIN),
     ]);
     // orders: merge remote + local-only, de-duplicate by id
     const map = new Map();
@@ -135,9 +140,10 @@ export async function loadAll(silent = false) {
     const byId = new Map(catalog.map((p) => [p.id, p]));
     state.products = [...DEFAULT_CATALOG.filter((d) => !byId.has(d.id)).map((d) => ({ ...d })), ...catalog.filter((p) => !p.deleted && p.title && p.cat && p.img)];
     state.coupons = coupons;
+    state.offers = Array.isArray(offers) ? offers : [];
+    state.sections = Array.isArray(sections) ? sections : [];
     state.newsletter = news.map((n) => ({ ...n, subscribedAtMs: FB.ms(n.subscribedAt) }));
     state.settings = settings;
-    state.adminCreds = adminCreds;
     // notify about brand-new orders
     const ids = new Set(state.orders.map((o) => o.id));
     if (state.knownOrders) {
@@ -174,7 +180,11 @@ export function buildCustomers() {
 const VIEWS = [
   { id: "overview", label: "Overview", ar: "نظرة عامة", icon: "home", title: "Overview", titleAr: "نظرة عامة" },
   { id: "orders", label: "Orders", ar: "الطلبات", icon: "bag", title: "Orders Management", titleAr: "إدارة الطلبات" },
+  { id: "returns", label: "Returns 🔒", ar: "المرتجعات 🔒", icon: "lock", title: "Returns Management (Protected)", titleAr: "إدارة المرتجعات (محمي)" },
   { id: "products", label: "Products", ar: "المنتجات", icon: "box", title: "Products & Inventory", titleAr: "المنتجات والمخزون" },
+  { id: "offers", label: "Offers", ar: "العروض والخصومات", icon: "percent", title: "Offers & Promotions", titleAr: "إدارة العروض والخصومات" },
+  { id: "sections", label: "Sections", ar: "الأقسام", icon: "layers", title: "Store Sections", titleAr: "إدارة الأقسام" },
+  { id: "design", label: "Images & Design", ar: "الصور والتصميم", icon: "image", title: "Images & Storefront Design", titleAr: "إدارة الصور والتصميم" },
   { id: "customers", label: "Customers", ar: "العملاء", icon: "users", title: "Customers", titleAr: "العملاء" },
   { id: "coupons", label: "Coupons", ar: "الكوبونات", icon: "tag", title: "Discount Coupons", titleAr: "كوبونات الخصم" },
   { id: "newsletter", label: "Subscribers", ar: "المشتركين", icon: "mail", title: "Newsletter Subscribers", titleAr: "المشتركين في النشرة" },
@@ -189,9 +199,12 @@ function renderNav() {
   $$("#nav button").forEach((b) => b.addEventListener("click", () => go(b.dataset.view)));
 }
 export function go(view) {
+  if (!state.user || !["owner", "cashier"].includes(state.user.role)) { location.replace("./admin-login.html"); return; }
+  if (state.view === "returns" && view !== "returns" && window.__sfLockReturns) window.__sfLockReturns(true);
   state.view = view; location.hash = view; $("#sidebar").classList.remove("open"); render();
 }
 export function render() {
+  if (!state.user || !["owner", "cashier"].includes(state.user.role)) { location.replace("./admin-login.html"); return; }
   renderNav();
   const v = VIEWS.find((x) => x.id === state.view) || VIEWS[0];
   $("#pageTitle").textContent = isAr() ? v.titleAr : v.title;
@@ -458,16 +471,19 @@ export async function ensureSeeded() {
 export { FB, fail, busy };
 
 // ====================================================================
-//  Boot (auth)
+//  Boot (Owner-Only RBAC Guard)
 // ====================================================================
-import "./dashboard-views.js?v=4";
+import "./dashboard-views.js?v=5";
 
-const gateErr = (m) => ($("#gateErr").textContent = m);
 let poll;
 
 async function enterDashboard(sess) {
+  if (!sess || !["owner", "cashier"].includes(sess.role)) {
+    location.replace("./admin-login.html");
+    return;
+  }
   state.user = sess;
-  $("#whoAmI").textContent = sess.username;
+  $("#whoAmI").textContent = `${sess.username} (${sess.role === "owner" ? "Owner" : "Cashier"})`;
   $("#gate").style.display = "none";
   $("#app").classList.add("on");
   state.view = VIEWS.some((v) => v.id === location.hash.slice(1)) ? location.hash.slice(1) : "overview";
@@ -476,41 +492,27 @@ async function enterDashboard(sess) {
   poll = setInterval(() => loadAll(true), 45000);
 }
 
-function exitDashboard() {
-  clearInterval(poll);
-  state.user = null;
-  $("#app").classList.remove("on");
-  $("#gate").style.display = "grid";
-  $("#gPass").value = "";
-}
-
-$("#gateForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  gateErr("");
-  $("#gBtn").disabled = true;
-  $("#gBtn").textContent = L("جاري الدخول...", "Signing in...");
-  try {
-    const sess = await FB.adminLogin($("#gUser").value.trim(), $("#gPass").value);
-    await enterDashboard(sess);
-  } catch (err) {
-    gateErr(L("اسم المستخدم أو كلمة المرور غير صحيحة.", "Invalid username or password."));
-  } finally {
-    $("#gBtn").disabled = false;
-    $("#gBtn").textContent = L("تسجيل الدخول", "Sign in");
-  }
-});
-
 $("#logoutBtn").addEventListener("click", async () => {
+  clearInterval(poll);
+  if (window.__sfLockReturns) window.__sfLockReturns(true);
+  state.user = null;
   await FB.adminLogout();
-  exitDashboard();
+  location.replace("./admin-login.html");
 });
 $("#refreshBtn").addEventListener("click", async () => {
+  if (!state.user || !["owner", "cashier"].includes(state.user.role)) { location.replace("./admin-login.html"); return; }
   await loadAll();
   toast(L("تم تحديث البيانات", "Data synced"), "info");
 });
 $("#burger").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
 
-// Restore active session if already signed in
-const existing = FB.getAdminSession();
-if (existing) enterDashboard(existing);
-else exitDashboard();
+// Verify real Firebase Auth + Firestore role on every page load
+FB.watchOwnerSession((owner) => {
+  if (owner && ["owner", "cashier"].includes(owner.role)) {
+    enterDashboard(owner);
+  } else {
+    clearInterval(poll);
+    state.user = null;
+    location.replace("./admin-login.html");
+  }
+});

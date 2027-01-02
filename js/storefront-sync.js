@@ -1,5 +1,5 @@
 // Super Fit storefront <-> dashboard real-time sync (Firestore + instant local cache)
-import { fetchSettings, fetchCatalog, watchCatalog } from "./firebase.js?v=4";
+import { fetchSettings, fetchCatalog, watchCatalog, fetchOffers, fetchSections } from "./firebase.js?v=4";
 import { DEFAULT_CATALOG } from "./catalog.js?v=4";
 import { SITE_CONFIG } from "./config.js?v=4";
 
@@ -30,6 +30,26 @@ function applySettings(s) {
   }
   const desc = document.querySelector(".hero-desc");
   if (desc && isCustom("heroDesc")) desc.textContent = s.heroDesc;
+
+  // Design & Images sync
+  const setImg = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.src = val; };
+  if (s.heroImg) setImg(".hero-media img", s.heroImg);
+  if (s.countdownEyebrow) { const el = document.querySelector(".countdown-eyebrow"); if (el) el.textContent = s.countdownEyebrow; }
+  if (s.countdownTitle) { const el = document.querySelector(".countdown-title"); if (el) el.textContent = s.countdownTitle; }
+  if (s.countdownSub) { const el = document.querySelector(".countdown-sub"); if (el) el.textContent = s.countdownSub; }
+  const lookImgs = document.querySelectorAll(".outfit-card .outfit-media img");
+  if (lookImgs[0] && s.look1Img) lookImgs[0].src = s.look1Img;
+  if (lookImgs[1] && s.look2Img) lookImgs[1].src = s.look2Img;
+  if (lookImgs[2] && s.look3Img) lookImgs[2].src = s.look3Img;
+  const tileImgs = document.querySelectorAll(".tiles-grid .tile-card img");
+  if (tileImgs[0] && s.tileMenImg) tileImgs[0].src = s.tileMenImg;
+  if (tileImgs[1] && s.tileWomenImg) tileImgs[1].src = s.tileWomenImg;
+  const pieceImgs = document.querySelectorAll(".pieces-grid .piece-card img");
+  if (pieceImgs[0] && s.pieceJacketsImg) pieceImgs[0].src = s.pieceJacketsImg;
+  if (pieceImgs[1] && s.pieceZipupsImg) pieceImgs[1].src = s.pieceZipupsImg;
+  if (pieceImgs[2] && s.pieceKnitwearImg) pieceImgs[2].src = s.pieceKnitwearImg;
+  if (pieceImgs[3] && s.pieceSweatshirtsImg) pieceImgs[3].src = s.pieceSweatshirtsImg;
+  if (pieceImgs[4] && s.pieceSweatpantsImg) pieceImgs[4].src = s.pieceSweatpantsImg;
 
   document.querySelectorAll('.footer-col a[href*="instagram"]').forEach((a) => s.instagram && (a.href = s.instagram));
   document.querySelectorAll('.footer-col a[href*="tiktok"]').forEach((a) => s.tiktok && (a.href = s.tiktok));
@@ -76,12 +96,39 @@ function buildCard(p, cur) {
   return el;
 }
 
-function applyProduct(card, p, cur) {
-  const sale = money(cur, p.price);
-  const reg = p.reg && p.reg > p.price ? money(cur, p.reg) : "";
+function getActiveOffers(offers) {
+  const now = Date.now();
+  return (offers || []).filter((o) => o && o.active !== false && (!o.startAt || now >= o.startAt) && (!o.endAt || now <= o.endAt));
+}
+
+function priceWithOffers(p, activeOffers) {
+  const basePrice = Number(p.price || 0);
+  let bestPrice = basePrice;
+  let reg = p.reg && Number(p.reg) > basePrice ? Number(p.reg) : 0;
+  for (const o of activeOffers) {
+    const match =
+      o.scope === "all" ||
+      (o.scope === "section" && p.section === o.target) ||
+      (o.scope === "category" && p.cat === o.target) ||
+      (o.scope === "product" && p.id === o.target);
+    if (!match) continue;
+    const cand = o.type === "percent"
+      ? Math.max(0, Math.round(basePrice * (1 - Number(o.value) / 100)))
+      : Math.max(0, basePrice - Number(o.value));
+    if (cand < bestPrice) bestPrice = cand;
+  }
+  if (bestPrice < basePrice) reg = Math.max(reg, basePrice);
+  return { price: bestPrice, reg };
+}
+
+function applyProduct(card, p, cur, activeOffers = []) {
+  const { price: finalPrice, reg: finalReg } = priceWithOffers(p, activeOffers);
+  const sale = money(cur, finalPrice);
+  const reg = finalReg > finalPrice ? money(cur, finalReg) : "";
   const soldOut = Number(p.stock) <= 0;
   card.style.display = p.visible === false ? "none" : "";
   card.classList.toggle("is-soldout", soldOut);
+  card.dataset.onSale = reg ? "1" : "0";
   card.querySelector(".product-title").textContent = p.title;
   const catEl = card.querySelector(".product-cat");
   catEl.dataset.rawCat = p.cat;
@@ -89,6 +136,12 @@ function applyProduct(card, p, cur) {
   card.querySelector(".product-prices").innerHTML = reg
     ? `<span class="price-sale">${sale}</span><span class="price-reg">${reg}</span>`
     : `<span class="price-sale">${sale}</span>`;
+
+  // Sync product color swatches
+  const swWrap = card.querySelector(".swatches");
+  if (swWrap && Array.isArray(p.colors) && p.colors.length) {
+    swWrap.innerHTML = p.colors.map((c) => `<span class="swatch" style="background:${esc(c)}" title="${esc(c)}"></span>`).join("");
+  }
 
   // Completely replace primary image and remove old hover image if not explicitly set
   const pri = card.querySelector("img.primary");
@@ -110,12 +163,88 @@ function applyProduct(card, p, cur) {
 
   const badge = card.querySelector(".badge-save");
   if (badge) {
-    badge.textContent = soldOut ? "Sold Out" : (reg ? `Save ${money(cur, p.reg - p.price)}` : "");
+    const { price: fp, reg: fr } = priceWithOffers(p, activeOffers);
+    badge.textContent = soldOut ? "Sold Out" : (fr > fp ? `Save ${money(cur, fr - fp)}` : "");
     badge.style.display = badge.textContent ? "" : "none";
     badge.classList.toggle("badge-soldout", soldOut);
   }
   const qv = card.querySelector(".quick-view-btn");
   if (qv) Object.assign(qv.dataset, { cat: p.cat, desc: p.desc || qv.dataset.desc || "", title: p.title, price: sale, reg, img: p.img });
+}
+
+function applySections(sections) {
+  if (!Array.isArray(sections)) return;
+  const anchor = document.getElementById("arrivals");
+  if (!anchor) return;
+  const ar = (window.SFPrefs ? window.SFPrefs.getLang() === "ar" : true);
+  // Remove deleted/hidden custom sections not in list
+  document.querySelectorAll(".sf-custom-sec").forEach((el) => {
+    const sid = el.dataset.secId;
+    const found = sections.find((s) => s.id === sid);
+    if (!found || found.visible === false) el.remove();
+  });
+  sections.forEach((s) => {
+    if (!s.id || s.visible === false) return;
+    let secEl = document.getElementById("sec-" + s.id);
+    if (!secEl) {
+      secEl = document.createElement("section");
+      secEl.className = "section sf-custom-sec";
+      secEl.id = "sec-" + s.id;
+      secEl.dataset.secId = s.id;
+      secEl.innerHTML = `
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow"></div>
+            <h2 class="section-title"></h2>
+          </div>
+          <a href="#sec-${esc(s.id)}" class="link-arrow"><span>${ar ? "تسوق القسم" : "Shop Section"}</span> <span class="circle-arrow">&rsaquo;</span></a>
+        </div>
+        <div class="carousel-wrap">
+          <div class="product-track" id="track-${esc(s.id)}"></div>
+          <div class="carousel-controls">
+            <div class="progress-line"><div class="progress-fill"></div></div>
+            <div class="arrow-btns">
+              <button class="arrow-btn" data-target="track-${esc(s.id)}" data-dir="-1" aria-label="Previous">&lsaquo;</button>
+              <button class="arrow-btn" data-target="track-${esc(s.id)}" data-dir="1" aria-label="Next">&rsaquo;</button>
+            </div>
+          </div>
+        </div>`;
+      anchor.insertAdjacentElement("afterend", secEl);
+      secEl.querySelectorAll(".arrow-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const track = document.getElementById(btn.dataset.target);
+          if (!track) return;
+          const isRtl = document.documentElement.dir === "rtl";
+          const dir = Number(btn.dataset.dir || 1) * (isRtl ? -1 : 1);
+          track.scrollBy({ left: dir * Math.max(320, track.clientWidth * 0.75), behavior: "smooth" });
+        });
+      });
+    }
+    secEl.querySelector(".section-eyebrow").textContent = ar ? (s.eyebrowAr || "كولكشن سوبر فيت") : (s.eyebrowEn || "SUPER FIT");
+    secEl.querySelector(".section-title").textContent = ar ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr);
+  });
+}
+
+function addSaleFilterPill(hasSale) {
+  const wrap = document.getElementById("styleFilters");
+  if (!wrap) return;
+  let pill = wrap.querySelector('[data-style="ON_SALE"]');
+  if (!hasSale) { if (pill) pill.remove(); return; }
+  if (!pill) {
+    pill = document.createElement("button");
+    pill.className = "filter-pill";
+    pill.dataset.style = "ON_SALE";
+    const ar = (window.SFPrefs ? window.SFPrefs.getLang() === "ar" : true);
+    pill.textContent = ar ? "العروض والخصومات 🔥" : "On Sale 🔥";
+    pill.addEventListener("click", () => {
+      wrap.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      document.querySelectorAll(".product-card").forEach((card) => {
+        card.classList.toggle("is-hidden", card.dataset.onSale !== "1");
+      });
+    });
+    wrap.appendChild(pill);
+  }
 }
 
 function addFilterPill(cat) {
@@ -136,8 +265,10 @@ function addFilterPill(cat) {
   wrap.appendChild(b);
 }
 
-function applyCatalog(catalog, cur) {
+function applyCatalog(catalog, cur, offers = []) {
   if (!Array.isArray(catalog) || !catalog.length) return;
+  const activeOffers = getActiveOffers(offers);
+  let hasSale = false;
   catalog.forEach((p) => {
     if (p.deleted) {
       document.querySelector(`.product-card[data-pid="${CSS.escape(p.id)}"]`)?.style.setProperty("display", "none");
@@ -151,32 +282,46 @@ function applyCatalog(catalog, cur) {
       card = buildCard(p, cur);
       track.prepend(card);
     }
-    applyProduct(card, p, cur);
+    applyProduct(card, p, cur, activeOffers);
+    if (card.dataset.onSale === "1") hasSale = true;
     addFilterPill(p.cat);
   });
+  addSaleFilterPill(hasSale);
   window.SFPrefs?.applyLang(window.SFPrefs.getLang());
 }
 
 async function init() {
   let cur = "LE";
-  // 1. Apply cached catalog immediately (prevents flashing old images)
+  let cachedOffers = [];
+  let cachedSections = [];
+  // 1. Apply cached settings, sections, offers & catalog immediately
   try {
+    const cachedSettings = JSON.parse(localStorage.getItem("superfit_settings") || "null");
+    if (cachedSettings) { applySettings(cachedSettings); cur = cachedSettings.currency || "LE"; }
+    cachedSections = JSON.parse(localStorage.getItem("superfit_sections") || "[]");
+    if (cachedSections.length) applySections(cachedSections);
+    cachedOffers = JSON.parse(localStorage.getItem("superfit_offers") || "[]");
     const cached = JSON.parse(localStorage.getItem("superfit_dash_products") || "[]");
-    if (cached.length) applyCatalog(cached, cur);
+    if (cached.length) applyCatalog(cached, cur, cachedOffers);
   } catch {}
 
-  // 2. Fetch live settings & catalog from Firestore in parallel
-  const [settings, catalog] = await Promise.all([
+  // 2. Fetch live settings, sections, offers & catalog from Firestore in parallel
+  const [settings, sections, offers, catalog] = await Promise.all([
     fetchSettings().catch(() => null),
+    fetchSections().catch(() => []),
+    fetchOffers().catch(() => []),
     fetchCatalog().catch(() => []),
   ]);
   if (settings) {
     applySettings(settings);
     cur = settings.currency || "LE";
   }
-  if (catalog.length) applyCatalog(catalog, cur);
+  const finalSections = sections.length ? sections : cachedSections;
+  const finalOffers = offers.length ? offers : cachedOffers;
+  if (finalSections.length) applySections(finalSections);
+  if (catalog.length) applyCatalog(catalog, cur, finalOffers);
 
   // 3. Subscribe to real-time Firestore product updates (any edit in Dashboard appears live on all devices!)
-  watchCatalog((liveList) => applyCatalog(liveList, cur));
+  watchCatalog((liveList) => applyCatalog(liveList, cur, finalOffers));
 }
 init();

@@ -1,9 +1,6 @@
 // Super Fit — Store Configuration
 export const SITE_CONFIG = {
-  DEFAULT_ADMIN: {
-    username: "alaa",
-    password: "123456",
-  },
+  OWNER_ROLE: "owner",
 
   DEFAULT_SETTINGS: {
     storeName: "Super Fit",

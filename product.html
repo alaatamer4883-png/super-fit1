@@ -84,6 +84,7 @@
         <li><a href="./index.html#arrivals" data-i18n="nav_w26">شتاء 26</a></li>
         <li><a href="./index.html#winter25" data-i18n="nav_w25">شتاء 25</a></li>
         <li><a href="./index.html#summer" data-i18n="nav_summer">الصيف</a></li>
+        <li><a href="./logo.html" data-i18n="nav_logo">الشعار</a></li>
         <li><a href="./checkout.html" id="navCheckout">صفحة الطلب</a></li>
         <li><a href="./dashboard.html" data-i18n="nav_dash">لوحة التحكم</a></li>
       </ul>
@@ -112,6 +113,7 @@
       <li><a href="./index.html#arrivals" data-i18n="nav_w26">شتاء 26</a></li>
       <li><a href="./index.html#winter25" data-i18n="nav_w25">شتاء 25</a></li>
       <li><a href="./index.html#summer" data-i18n="nav_summer">الصيف</a></li>
+      <li><a href="./logo.html" data-i18n="nav_logo">الشعار</a></li>
       <li><a href="./checkout.html">السلة وصفحة الطلب</a></li>
       <li><a href="./dashboard.html" data-i18n="nav_dash">لوحة التحكم</a></li>
     </ul>
@@ -273,14 +275,29 @@
         ? "خامة فاخرة ثقيلة بقصّة أوفرسايز مريحة، وخياطة متقنة وتفاصيل أنيقة تناسب الاستخدام اليومي."
         : (p.desc || defEn);
 
-      const priceHtml = p.reg && Number(p.reg) > Number(p.price)
-        ? `<span class="price-sale">${fmt(p.price)}</span><span class="price-reg">${fmt(p.reg)}</span>`
-        : `<span class="price-sale">${fmt(p.price)}</span>`;
+      let activeOffers = [];
+      try { activeOffers = JSON.parse(localStorage.getItem("superfit_offers") || "[]"); } catch {}
+      const now = Date.now();
+      const baseP = Number(p.price || 0);
+      let finalP = baseP;
+      let finalReg = p.reg && Number(p.reg) > baseP ? Number(p.reg) : 0;
+      activeOffers.filter((o) => o && o.active !== false && (!o.startAt || now >= o.startAt) && (!o.endAt || now <= o.endAt)).forEach((o) => {
+        const match = o.scope === "all" || (o.scope === "section" && p.section === o.target) || (o.scope === "category" && p.cat === o.target) || (o.scope === "product" && p.id === o.target);
+        if (!match) return;
+        const cand = o.type === "percent" ? Math.max(0, Math.round(baseP * (1 - Number(o.value) / 100))) : Math.max(0, baseP - Number(o.value));
+        if (cand < finalP) finalP = cand;
+      });
+      if (finalP < baseP) finalReg = Math.max(finalReg, baseP);
+      p._effectivePrice = finalP;
+
+      const priceHtml = finalReg > finalP
+        ? `<span class="price-sale">${fmt(finalP)}</span><span class="price-reg">${fmt(finalReg)}</span>`
+        : `<span class="price-sale">${fmt(finalP)}</span>`;
       document.getElementById("pdPrices").innerHTML = priceHtml;
 
       const badge = document.getElementById("pdBadge");
-      if (p.reg && Number(p.reg) > Number(p.price)) {
-        const pct = Math.round((1 - Number(p.price) / Number(p.reg)) * 100);
+      if (finalReg > finalP) {
+        const pct = Math.round((1 - finalP / finalReg) * 100);
         badge.textContent = ar ? `خصم ${pct}%` : `SAVE ${pct}%`;
         badge.style.display = "inline-block";
       } else {
@@ -342,6 +359,21 @@
         });
       });
 
+      // Dynamic Sizes
+      const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["S", "M", "L", "XL"];
+      if (!sizes.includes(selectedSize)) selectedSize = sizes.includes("M") ? "M" : sizes[0];
+      const sizesEl = document.getElementById("pdSizes");
+      sizesEl.innerHTML = sizes.map((sz) =>
+        `<button type="button" class="pd-size ${sz === selectedSize ? "active" : ""}" data-size="${sz}">${sz}</button>`
+      ).join("");
+      sizesEl.querySelectorAll(".pd-size").forEach((b) => {
+        b.addEventListener("click", () => {
+          sizesEl.querySelectorAll(".pd-size").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          selectedSize = b.dataset.size;
+        });
+      });
+
       // Related
       const rel = catalog.filter((x) => x.id !== p.id && x.visible !== false).slice(0, 4);
       document.getElementById("pdRelated").innerHTML = rel.map((r) => `
@@ -379,14 +411,15 @@
     function addCurrentToCart() {
       const cart = getCart();
       const existing = cart.find((x) => x.pid === product.id && x.size === selectedSize && x.color === selectedColor);
+      const usePrice = Number(product._effectivePrice ?? product.price);
       if (existing) {
         existing.qty = Number(existing.qty || 1) + qty;
       } else {
         cart.push({
           pid: product.id,
           title: product.title,
-          price: fmt(product.price),
-          priceNum: Number(product.price),
+          price: fmt(usePrice),
+          priceNum: usePrice,
           img: product.img,
           size: selectedSize,
           color: selectedColor,

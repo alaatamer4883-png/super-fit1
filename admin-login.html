@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سوبر فيت — تسجيل دخول المالك</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/png" href="./images/superfit-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <script src="./js/prefs.js?v=4"></script>
+  <style>
+    .gate-prefs { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+    .owner-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(212,175,55,.12); color: var(--gold); border: 1px solid rgba(212,175,55,.35); margin-bottom: 12px; }
+    .reset-link { background: none; border: 0; color: var(--muted); font-size: 12px; margin-top: 10px; text-decoration: underline; }
+    .reset-link:hover { color: var(--gold); }
+    .gate-ok { color: var(--ok); font-size: 13px; min-height: 18px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="gate" id="gate">
+    <form class="gate-card" id="loginForm">
+      <div class="gate-prefs">
+        <button type="button" class="btn sm" data-theme-toggle>بيج فاتح</button>
+        <button type="button" class="btn sm" data-lang-toggle>EN</button>
+      </div>
+      <img class="glogo" src="./images/superfit-wordmark-light.png" alt="Super Fit">
+      <div class="owner-badge" id="ownerBadge">Owner Access Only • للمالك فقط</div>
+      <h1 id="gateTitle">تسجيل دخول الإدارة</h1>
+      <p id="gateSub">مخصص لصاحب المتجر فقط. أدخل بريدك الإلكتروني وكلمة المرور.</p>
+      <div class="field">
+        <label for="gEmail" id="gateUserLbl">اسم المستخدم</label>
+        <input id="gEmail" type="text" required autocomplete="username" placeholder="admin">
+      </div>
+      <div class="field">
+        <label for="gPass" id="gatePassLbl">كلمة المرور</label>
+        <input id="gPass" type="password" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button class="btn primary" style="width:100%;justify-content:center;padding:12px;margin-top:6px" id="gBtn" type="submit">تسجيل الدخول</button>
+      <button type="button" class="reset-link" id="resetBtn">نسيت كلمة المرور؟</button>
+      <div class="gate-err" id="gateErr"></div>
+      <div class="gate-ok" id="gateOk"></div>
+      <div class="gate-note"><a href="./index.html" id="gateBack" style="color:var(--muted)">&rarr; العودة للمتجر</a></div>
+    </form>
+  </div>
+
+  <script type="module">
+    import { ownerLogin, watchOwnerSession, sendOwnerPasswordReset } from "./js/firebase.js?v=5";
+
+    const isAr = () => (window.SFPrefs ? window.SFPrefs.getLang() === "ar" : true);
+    const L = (ar, en) => (isAr() ? ar : en);
+
+    function applyLabels() {
+      document.title = L("سوبر فيت — تسجيل دخول المالك", "Super Fit — Owner Login");
+      document.getElementById("ownerBadge").textContent = L("دخول محمي • للمالك فقط", "Protected • Owner Only");
+      document.getElementById("gateTitle").textContent = L("تسجيل دخول الإدارة", "Owner Sign In");
+      document.getElementById("gateSub").textContent = L("مخصص لصاحب المتجر فقط. يتم التحقق من الصلاحيات من السيرفر.", "Owner-only access. Verified by backend security rules.");
+      document.getElementById("gateUserLbl").textContent = L("اسم المستخدم", "Username");
+      document.getElementById("gEmail").placeholder = "admin";
+      document.getElementById("gatePassLbl").textContent = L("كلمة المرور", "Password");
+      document.getElementById("gBtn").textContent = L("تسجيل الدخول", "Sign In");
+      document.getElementById("resetBtn").textContent = L("نسيت كلمة المرور؟", "Forgot password?");
+      document.getElementById("gateBack").textContent = L("→ العودة للمتجر", "← Back to Store");
+    }
+    applyLabels();
+    window.addEventListener("sf:lang", applyLabels);
+
+    // If already verified as Owner on Firebase, go straight to Dashboard
+    watchOwnerSession((owner) => {
+      if (owner && owner.role === "owner") {
+        location.replace("./dashboard.html");
+      }
+    });
+
+    const errEl = document.getElementById("gateErr");
+    const okEl = document.getElementById("gateOk");
+    const btn = document.getElementById("gBtn");
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errEl.textContent = "";
+      okEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = L("جاري التحقق...", "Verifying...");
+      try {
+        await ownerLogin(document.getElementById("gEmail").value.trim(), document.getElementById("gPass").value);
+        location.replace("./dashboard.html");
+      } catch (err) {
+        const msg = String(err?.message || err?.code || "");
+        if (msg.includes("NOT_OWNER")) {
+          errEl.textContent = L("غير مصرح: هذا الحساب لا يملك صلاحية المالك (Owner).", "Access denied: This account does not have Owner role.");
+        } else if (msg.includes("USE_OWNER_EMAIL")) {
+          errEl.textContent = L("يرجى إدخال البريد الإلكتروني الخاص بحساب المالك.", "Please enter the Owner email address.");
+        } else if (msg.includes("too-many-requests")) {
+          errEl.textContent = L("محاولات كثيرة. يرجى الانتظار قليلاً ثم المحاولة.", "Too many attempts. Please wait and try again.");
+        } else {
+          errEl.textContent = L("بيانات الدخول غير صحيحة أو الحساب غير مصرح له.", "Invalid credentials or unauthorized account.");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = L("تسجيل الدخول", "Sign In");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      errEl.textContent = "";
+      okEl.textContent = "";
+      const email = document.getElementById("gEmail").value.trim();
+      if (!email || !email.includes("@")) {
+        errEl.textContent = L("اكتب بريد المالك الإلكتروني أولاً لإرسال رابط استعادة كلمة المرور.", "Enter the Owner email first to send a reset link.");
+        return;
+      }
+      try {
+        await sendOwnerPasswordReset(email);
+        okEl.textContent = L("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.", "Password reset email sent.");
+      } catch {
+        errEl.textContent = L("تعذر إرسال رابط الاستعادة. تأكد من البريد الإلكتروني.", "Could not send reset email.");
+      }
+    });
+  </script>
+</body>
+</html>
