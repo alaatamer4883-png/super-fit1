@@ -130,9 +130,10 @@ function applyProduct(card, p, cur, activeOffers = []) {
   card.classList.toggle("is-soldout", soldOut);
   card.dataset.onSale = reg ? "1" : "0";
   card.querySelector(".product-title").textContent = p.title;
+  const safeCat = (p.cat && String(p.cat).toLowerCase() !== "undefined") ? p.cat : "STREETWEAR";
   const catEl = card.querySelector(".product-cat");
-  catEl.dataset.rawCat = p.cat;
-  catEl.textContent = window.SFPrefs ? window.SFPrefs.translateCat(p.cat) : p.cat;
+  catEl.dataset.rawCat = safeCat;
+  catEl.textContent = window.SFPrefs ? window.SFPrefs.translateCat(safeCat) : safeCat;
   card.querySelector(".product-prices").innerHTML = reg
     ? `<span class="price-sale">${sale}</span><span class="price-reg">${reg}</span>`
     : `<span class="price-sale">${sale}</span>`;
