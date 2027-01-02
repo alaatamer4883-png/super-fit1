@@ -5,6 +5,11 @@ import { SITE_CONFIG } from "./config.js?v=4";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = (cur, n) => `${cur} ${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const toThumb = (src) => {
+  if (!src || !src.startsWith("./images/") || src.includes("/thumbs/") || src.includes("/webp/")) return src;
+  const base = src.slice("./images/".length).replace(/\.[^.]+$/, "");
+  return `./images/thumbs/${base}.webp`;
+};
 
 function applySettings(s) {
   if (!s) return;
@@ -83,8 +88,8 @@ function buildCard(p, cur) {
   el.innerHTML = `
     <div class="product-media">
       <span class="badge-save"></span>
-      <img class="primary" src="${esc(p.img)}" alt="${esc(p.title)}">
-      <img class="secondary" src="${esc(p.img2 || p.img)}" alt="${esc(p.title)}">
+      <img class="primary" src="${esc(toThumb(p.img))}" alt="${esc(p.title)}" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(p.img)}'">
+      <img class="secondary" data-src="${esc(toThumb(p.img2 || p.img))}" data-fallback="${esc(p.img2 || p.img)}" alt="${esc(p.title)}" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="${esc(p.cat)}" data-desc="${esc(p.desc)}" data-title="${esc(p.title)}" data-price="${sale}" data-reg="${reg}" data-img="${esc(p.img)}">Quick View</button>
     </div>
     <div class="product-info">
@@ -144,21 +149,26 @@ function applyProduct(card, p, cur, activeOffers = []) {
     swWrap.innerHTML = p.colors.map((c) => `<span class="swatch" style="background:${esc(c)}" title="${esc(c)}"></span>`).join("");
   }
 
-  // Completely replace primary image and remove old hover image if not explicitly set
+  // Completely replace primary image and defer hover image
   const pri = card.querySelector("img.primary");
   const sec = card.querySelector("img.secondary");
   if (p.img && pri) {
-    pri.src = p.img;
+    const th = toThumb(p.img);
+    pri.onerror = () => { if (pri.src !== p.img) pri.src = p.img; };
+    pri.src = th;
     pri.alt = p.title;
   }
   if (sec) {
     if (p.img2 && p.img2 !== p.img) {
       sec.style.display = "";
-      sec.src = p.img2;
+      sec.dataset.src = toThumb(p.img2);
+      sec.dataset.fallback = p.img2;
+      sec.removeAttribute("src");
       sec.alt = p.title;
     } else {
       sec.style.display = "none";
       sec.removeAttribute("src");
+      sec.removeAttribute("data-src");
     }
   }
 

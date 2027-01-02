@@ -69,11 +69,15 @@
       <a href="./index.html" class="btn-outline" style="text-decoration:none" id="galBack">← العودة للمتجر</a>
     </div>
     <div class="gal-grid" id="galGrid"></div>
+    <div style="text-align:center;margin-top:28px"><button type="button" class="btn-outline" id="galMoreBtn" style="display:none">عرض المزيد</button></div>
   </main>
 
   <script src="./js/catalog-data.js"></script>
   <script>
     (function () {
+      const toThumb = (src) => (!src || !src.startsWith("./images/") || src.includes("/thumbs/") || src.includes("/webp/"))
+        ? src
+        : `./images/thumbs/${src.slice("./images/".length).replace(/\.[^.]+$/, "")}.webp`;
       const cat = window.SF_DEFAULT_CATALOG || [];
       const extraLooks = [
         { title: "Look 01 — Leather Bomber & Washed Cargo", cat: "LOOKBOOK", img: "./images/look-outfit-1.jpg", href: "./index.html#shop-the-look" },
@@ -92,15 +96,24 @@
         if (p.img2 && p.img2 !== p.img) cards.push({ title: p.title + " (2)", cat: p.cat, img: p.img2, href: "./product.html?id=" + encodeURIComponent(p.id) });
       });
       extraLooks.forEach((x) => cards.push(x));
-      document.getElementById("galGrid").innerHTML = cards.map((c) => `
-        <a class="gal-card" href="${c.href}">
-          <img src="${c.img}" alt="${c.title}" loading="lazy">
-          <div class="gal-meta">
-            <small>${c.cat}</small>
-            <strong>${c.title}</strong>
-          </div>
-        </a>
-      `).join("");
+      let shown = 12;
+      const grid = document.getElementById("galGrid");
+      const moreBtn = document.getElementById("galMoreBtn");
+      const renderGal = () => {
+        grid.innerHTML = cards.slice(0, shown).map((c) => `
+          <a class="gal-card" href="${c.href}">
+            <img src="${toThumb(c.img)}" alt="${c.title}" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${c.img}'">
+            <div class="gal-meta">
+              <small>${c.cat}</small>
+              <strong>${c.title}</strong>
+            </div>
+          </a>
+        `).join("");
+        moreBtn.style.display = shown < cards.length ? "inline-flex" : "none";
+        moreBtn.textContent = `عرض المزيد (${cards.length - shown})`;
+      };
+      renderGal();
+      moreBtn.onclick = () => { shown += 12; renderGal(); };
     })();
   </script>
 </body>

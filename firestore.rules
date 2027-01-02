@@ -40,9 +40,14 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
-    match /settings/{docId} {
+    match /settings/store {
       allow read: if true;
       allow write: if isOwner();
+    }
+
+    // Block all client access to any other settings docs (e.g. legacy admin_auth)
+    match /settings/{docId} {
+      allow read, write: if false;
     }
 
     match /store_meta/{docId} {
@@ -50,14 +55,16 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // Coupons: Visitors can look up one specific code they entered; cannot list all coupons.
     match /coupons/{code} {
-      allow read: if true;
-      allow write: if isOwner();
+      allow get: if true;
+      allow list, write: if isOwner();
     }
 
-    // Orders: Customers can create new orders; Owner or Cashier can read/update; ONLY Owner can delete.
+    // Orders: Customers can only create new orders with status 'New'; NO public read/list/update/delete.
     match /orders/{orderId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasAll(['id', 'customerName', 'phone', 'items', 'total', 'status'])
+        && request.resource.data.status == 'New';
       allow read, update: if isStaffOrOwner();
       allow delete: if isOwner();
     }
@@ -78,9 +85,9 @@ service cloud.firestore {
       allow read, write: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
 
-    // Newsletter: Visitors can subscribe; ONLY Owner can view or delete subscribers.
+    // Newsletter: Visitors can subscribe; ONLY Owner can read, update, or delete subscribers.
     match /newsletter/{docId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasAll(['email']);
       allow read, update, delete: if isOwner();
     }
   }

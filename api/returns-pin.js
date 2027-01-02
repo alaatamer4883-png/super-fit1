@@ -1,5 +1,6 @@
 // Vercel Serverless Function: Backend Returns PIN Verification, Auto-Lock Token & Audit Logging
 import crypto from "node:crypto";
+import { getAuthenticatedAdmin } from "./auth.js";
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "tast-b91f3";
 const WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "";
@@ -82,12 +83,19 @@ export default async function handler(req, res) {
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   const { action, idToken, pin, newPin, returnsToken, details } = body;
 
-  const user = await verifyFirebaseIdToken(idToken);
+  let user = await verifyFirebaseIdToken(idToken);
+  let role = "";
+  if (user) {
+    const adminDoc = await firestoreGet(`admins/${user.uid}`, idToken);
+    role = adminDoc?.fields?.role?.stringValue || "";
+  } else {
+    const cookieAdmin = getAuthenticatedAdmin(req);
+    if (cookieAdmin) {
+      user = { uid: `owner-${cookieAdmin.username}`, email: cookieAdmin.username };
+      role = cookieAdmin.role;
+    }
+  }
   if (!user) return json(res, 401, { error: "UNAUTHORIZED" });
-
-  // Verify user role from Firestore /admins/{uid}
-  const adminDoc = await firestoreGet(`admins/${user.uid}`, idToken);
-  const role = adminDoc?.fields?.role?.stringValue || "";
   if (!["owner", "cashier"].includes(role)) {
     return json(res, 403, { error: "FORBIDDEN_ROLE" });
   }

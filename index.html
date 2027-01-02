@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="./images/webp/look-outfit-1.webp" fetchpriority="high">
   <link rel="stylesheet" href="./css/style.css?v=5">
   <script src="./js/prefs.js?v=5"></script>
   <style id="drawer-critical">
@@ -127,7 +128,7 @@
         </div>
       </div>
       <div class="hero-media">
-        <img src="./images/look-outfit-1.jpg" alt="Super Fit Luxury Streetwear Campaign">
+        <img src="./images/webp/look-outfit-1.webp" alt="Super Fit Luxury Streetwear Campaign" width="800" height="1000" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='./images/look-outfit-1.jpg'">
       </div>
     </section>
   </div>
@@ -163,7 +164,7 @@
       <article class="outfit-card reveal-item">
     <div class="outfit-media">
       <span class="outfit-tag" data-i18n="look1_tag">إطلالة 01 • ستريت كاجوال</span>
-      <img src="./images/look-outfit-1.jpg" alt="Leather Bomber & Washed Cargo">
+      <img src="./images/webp/look-outfit-1.webp" width="640" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/look-outfit-1.jpg'" alt="Leather Bomber & Washed Cargo">
     </div>
     <div class="outfit-body">
       <h3 data-i18n="look1_title">جاكيت جلد بومبر وبنطلون كارجو</h3>
@@ -179,7 +180,7 @@
 <article class="outfit-card reveal-item">
     <div class="outfit-media">
       <span class="outfit-tag" data-i18n="look2_tag">إطلالة 02 • شتاء فاخر</span>
-      <img src="./images/star9-winter26-lookbook.jpg" alt="Heavyweight Fleece & Raw Denim">
+      <img src="./images/webp/star9-winter26-lookbook.webp" width="640" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-lookbook.jpg'" alt="Heavyweight Fleece & Raw Denim">
     </div>
     <div class="outfit-body">
       <h3 data-i18n="look2_title">سويت شيرت ثقيل ودنيم واسع</h3>
@@ -195,7 +196,7 @@
 <article class="outfit-card reveal-item">
     <div class="outfit-media">
       <span class="outfit-tag" data-i18n="look3_tag">إطلالة 03 • أناقة مونوكروم</span>
-      <img src="./images/star9-winter26-tile-women.jpg" alt="Cropped Wool Coat & Tailored Wide">
+      <img src="./images/webp/star9-winter26-tile-women.webp" width="640" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-tile-women.jpg'" alt="Cropped Wool Coat & Tailored Wide">
     </div>
     <div class="outfit-body">
       <h3 data-i18n="look3_title">معطف صوف قصير وبنطلون واسع</h3>
@@ -215,11 +216,11 @@
   <section class="section">
     <div class="tiles-grid">
       <a href="#arrivals" class="tile-card reveal-item">
-        <img src="./images/star9-winter26-tile-men.jpg" alt="MEN">
+        <img src="./images/webp/star9-winter26-tile-men.webp" width="640" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-tile-men.jpg'" alt="MEN">
         <span class="tile-label" data-i18n="tile_men">رجالي</span>
       </a>
       <a href="#arrivals" class="tile-card reveal-item">
-        <img src="./images/star9-winter26-tile-women.jpg" alt="WOMEN">
+        <img src="./images/webp/star9-winter26-tile-women.webp" width="640" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-tile-women.jpg'" alt="WOMEN">
         <span class="tile-label" data-i18n="tile_women">حريمي</span>
       </a>
     </div>
@@ -246,8 +247,8 @@
         <article class="product-card reveal-item" data-pid="essential-leather-jacket">
     <div class="product-media">
       <span class="badge-save">Save LE 150.00</span>
-      <img class="primary" src="./images/satr900217.jpg" alt="Essential Leather Jacket">
-      <img class="secondary" src="./images/satr900219.jpg" alt="Essential Leather Jacket">
+      <img class="primary" src="./images/thumbs/satr900217.webp" alt="Essential Leather Jacket" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900217.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900219.webp" data-fallback="./images/satr900219.jpg" alt="Essential Leather Jacket" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="OUTERWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Essential Leather Jacket" data-price="LE 1,500.00" data-reg="LE 1,650.00" data-img="./images/satr900217.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -260,8 +261,8 @@
 <article class="product-card reveal-item" data-pid="cinch-belted-wool-coat">
     <div class="product-media">
       <span class="badge-save">Save LE 150.00</span>
-      <img class="primary" src="./images/satr900067.jpg" alt="Cinch Belted Wool Coat">
-      <img class="secondary" src="./images/satr900065.jpg" alt="Cinch Belted Wool Coat">
+      <img class="primary" src="./images/thumbs/satr900067.webp" alt="Cinch Belted Wool Coat" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900067.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900065.webp" data-fallback="./images/satr900065.jpg" alt="Cinch Belted Wool Coat" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="OUTERWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Cinch Belted Wool Coat" data-price="LE 1,350.00" data-reg="LE 1,500.00" data-img="./images/satr900067.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -274,8 +275,8 @@
 <article class="product-card reveal-item" data-pid="core-wool-zip-jacket-men">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/satr900007.jpg" alt="Core Wool Zip Jacket – Men">
-      <img class="secondary" src="./images/satr900080.jpg" alt="Core Wool Zip Jacket – Men">
+      <img class="primary" src="./images/thumbs/satr900007.webp" alt="Core Wool Zip Jacket – Men" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900007.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900080.webp" data-fallback="./images/satr900080.jpg" alt="Core Wool Zip Jacket – Men" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="OUTERWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Core Wool Zip Jacket – Men" data-price="LE 1,250.00" data-reg="LE 1,500.00" data-img="./images/satr900007.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -288,8 +289,8 @@
 <article class="product-card reveal-item" data-pid="cropped-trench">
     <div class="product-media">
       <span class="badge-save">Save LE 150.00</span>
-      <img class="primary" src="./images/satr900110-2.jpg" alt="Cropped Trench">
-      <img class="secondary" src="./images/satr900104-2.jpg" alt="Cropped Trench">
+      <img class="primary" src="./images/thumbs/satr900110-2.webp" alt="Cropped Trench" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900110-2.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900104-2.webp" data-fallback="./images/satr900104-2.jpg" alt="Cropped Trench" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="OUTERWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Cropped Trench" data-price="LE 1,350.00" data-reg="LE 1,500.00" data-img="./images/satr900110-2.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -302,8 +303,8 @@
 <article class="product-card reveal-item" data-pid="headline-wool-snap-jacket">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/satr900042.jpg" alt="Headline Wool Snap Jacket">
-      <img class="secondary" src="./images/satr900045.jpg" alt="Headline Wool Snap Jacket">
+      <img class="primary" src="./images/thumbs/satr900042.webp" alt="Headline Wool Snap Jacket" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900042.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900045.webp" data-fallback="./images/satr900045.jpg" alt="Headline Wool Snap Jacket" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="OUTERWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Headline Wool Snap Jacket" data-price="LE 1,250.00" data-reg="LE 1,500.00" data-img="./images/satr900042.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -316,8 +317,8 @@
 <article class="product-card reveal-item" data-pid="wool-bomber-jacket">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/satr900207.jpg" alt="Wool Bomber jacket">
-      <img class="secondary" src="./images/satr900163.jpg" alt="Wool Bomber jacket">
+      <img class="primary" src="./images/thumbs/satr900207.webp" alt="Wool Bomber jacket" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900207.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900163.webp" data-fallback="./images/satr900163.jpg" alt="Wool Bomber jacket" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="OUTERWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Wool Bomber jacket" data-price="LE 1,250.00" data-reg="LE 1,500.00" data-img="./images/satr900207.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -330,8 +331,8 @@
 <article class="product-card reveal-item" data-pid="stripe-mohair-sweater">
     <div class="product-media">
       <span class="badge-save">Save LE 49.00</span>
-      <img class="primary" src="./images/satr900258.jpg" alt="Stripe  Mohair Sweater">
-      <img class="secondary" src="./images/satr900259.jpg" alt="Stripe  Mohair Sweater">
+      <img class="primary" src="./images/thumbs/satr900258.webp" alt="Stripe  Mohair Sweater" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900258.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900259.webp" data-fallback="./images/satr900259.jpg" alt="Stripe  Mohair Sweater" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="KNITWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Stripe  Mohair Sweater" data-price="LE 950.00" data-reg="LE 999.00" data-img="./images/satr900258.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -344,8 +345,8 @@
 <article class="product-card reveal-item" data-pid="knitted-quarter-zippers">
     <div class="product-media">
       <span class="badge-save">Save LE 150.00</span>
-      <img class="primary" src="./images/satr900315.jpg" alt="Knitted quarter zippers">
-      <img class="secondary" src="./images/satr900316.jpg" alt="Knitted quarter zippers">
+      <img class="primary" src="./images/thumbs/satr900315.webp" alt="Knitted quarter zippers" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/satr900315.jpg'">
+      <img class="secondary" data-src="./images/thumbs/satr900316.webp" data-fallback="./images/satr900316.jpg" alt="Knitted quarter zippers" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="KNITWEAR" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Knitted quarter zippers" data-price="LE 950.00" data-reg="LE 1,100.00" data-img="./images/satr900315.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -377,8 +378,8 @@
         <article class="product-card reveal-item" data-pid="dead-performance-stitched-zipup">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/A0D1C6B6-90A6-49EE-8EEE-0980578F9102.jpg" alt="Dead performance stitched zipup">
-      <img class="secondary" src="./images/D79F9601-F2A2-4E1D-93A3-5E861DB108BA.jpg" alt="Dead performance stitched zipup">
+      <img class="primary" src="./images/thumbs/A0D1C6B6-90A6-49EE-8EEE-0980578F9102.webp" alt="Dead performance stitched zipup" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/A0D1C6B6-90A6-49EE-8EEE-0980578F9102.jpg'">
+      <img class="secondary" data-src="./images/thumbs/D79F9601-F2A2-4E1D-93A3-5E861DB108BA.webp" data-fallback="./images/D79F9601-F2A2-4E1D-93A3-5E861DB108BA.jpg" alt="Dead performance stitched zipup" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="HEAVYWEIGHT FLEECE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Dead performance stitched zipup" data-price="LE 1,050.00" data-reg="LE 1,300.00" data-img="./images/A0D1C6B6-90A6-49EE-8EEE-0980578F9102.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -391,8 +392,8 @@
 <article class="product-card reveal-item" data-pid="black-line-zip-up">
     <div class="product-media">
       <span class="badge-save">Save LE 400.00</span>
-      <img class="primary" src="./images/6E215F20-F6E1-4F8F-A662-02FDF8D0F73D.jpg" alt="Black line zip up">
-      <img class="secondary" src="./images/39A2D368-BB49-452B-BA12-DA7697383C9A.jpg" alt="Black line zip up">
+      <img class="primary" src="./images/thumbs/6E215F20-F6E1-4F8F-A662-02FDF8D0F73D.webp" alt="Black line zip up" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/6E215F20-F6E1-4F8F-A662-02FDF8D0F73D.jpg'">
+      <img class="secondary" data-src="./images/thumbs/39A2D368-BB49-452B-BA12-DA7697383C9A.webp" data-fallback="./images/39A2D368-BB49-452B-BA12-DA7697383C9A.jpg" alt="Black line zip up" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="ARCHIVE DROP" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Black line zip up" data-price="LE 900.00" data-reg="LE 1,300.00" data-img="./images/6E215F20-F6E1-4F8F-A662-02FDF8D0F73D.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -405,8 +406,8 @@
 <article class="product-card reveal-item" data-pid="black-puff-printed-zipup">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/6D0BB7F9-0A5B-4864-B4B1-7D5FCABD2C4D.jpg" alt="Black puff printed zipup">
-      <img class="secondary" src="./images/F3045AA3-7EB1-4AEF-A961-CA634AE65844.jpg" alt="Black puff printed zipup">
+      <img class="primary" src="./images/thumbs/6D0BB7F9-0A5B-4864-B4B1-7D5FCABD2C4D.webp" alt="Black puff printed zipup" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/6D0BB7F9-0A5B-4864-B4B1-7D5FCABD2C4D.jpg'">
+      <img class="secondary" data-src="./images/thumbs/F3045AA3-7EB1-4AEF-A961-CA634AE65844.webp" data-fallback="./images/F3045AA3-7EB1-4AEF-A961-CA634AE65844.jpg" alt="Black puff printed zipup" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="HEAVYWEIGHT FLEECE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Black puff printed zipup" data-price="LE 1,050.00" data-reg="LE 1,300.00" data-img="./images/6D0BB7F9-0A5B-4864-B4B1-7D5FCABD2C4D.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -419,8 +420,8 @@
 <article class="product-card reveal-item" data-pid="aura-handsprayed-zipup">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/9A76B802-2F8A-47C6-BEE5-DE84A7297306.jpg" alt="Aura handsprayed zipup">
-      <img class="secondary" src="./images/3572801E-B0F4-4876-B90B-552A813163AF.jpg" alt="Aura handsprayed zipup">
+      <img class="primary" src="./images/thumbs/9A76B802-2F8A-47C6-BEE5-DE84A7297306.webp" alt="Aura handsprayed zipup" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/9A76B802-2F8A-47C6-BEE5-DE84A7297306.jpg'">
+      <img class="secondary" data-src="./images/thumbs/3572801E-B0F4-4876-B90B-552A813163AF.webp" data-fallback="./images/3572801E-B0F4-4876-B90B-552A813163AF.jpg" alt="Aura handsprayed zipup" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="HEAVYWEIGHT FLEECE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Aura handsprayed zipup" data-price="LE 1,050.00" data-reg="LE 1,300.00" data-img="./images/9A76B802-2F8A-47C6-BEE5-DE84A7297306.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -433,8 +434,8 @@
 <article class="product-card reveal-item" data-pid="excentred-stitched-zipup">
     <div class="product-media">
       <span class="badge-save">Save LE 250.00</span>
-      <img class="primary" src="./images/F3E61FD6-58D3-4541-9553-8BAD1E741BCD.jpg" alt="Excentred stitched zipup">
-      <img class="secondary" src="./images/DA2F5AAB-C74F-4C69-BBAB-EF54B6202302.jpg" alt="Excentred stitched zipup">
+      <img class="primary" src="./images/thumbs/F3E61FD6-58D3-4541-9553-8BAD1E741BCD.webp" alt="Excentred stitched zipup" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/F3E61FD6-58D3-4541-9553-8BAD1E741BCD.jpg'">
+      <img class="secondary" data-src="./images/thumbs/DA2F5AAB-C74F-4C69-BBAB-EF54B6202302.webp" data-fallback="./images/DA2F5AAB-C74F-4C69-BBAB-EF54B6202302.jpg" alt="Excentred stitched zipup" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="HEAVYWEIGHT FLEECE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Excentred stitched zipup" data-price="LE 1,050.00" data-reg="LE 1,300.00" data-img="./images/F3E61FD6-58D3-4541-9553-8BAD1E741BCD.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -447,8 +448,8 @@
 <article class="product-card reveal-item" data-pid="chaotic-stitched-crewneck">
     <div class="product-media">
       <span class="badge-save">Save LE 100.00</span>
-      <img class="primary" src="./images/40844832-1033-45B6-A114-6A2DD3D0F6DA.jpg" alt="Chaotic stitched crewneck">
-      <img class="secondary" src="./images/08563C16-FB4B-4DBB-BAC3-00EA79E42C59.jpg" alt="Chaotic stitched crewneck">
+      <img class="primary" src="./images/thumbs/40844832-1033-45B6-A114-6A2DD3D0F6DA.webp" alt="Chaotic stitched crewneck" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/40844832-1033-45B6-A114-6A2DD3D0F6DA.jpg'">
+      <img class="secondary" data-src="./images/thumbs/08563C16-FB4B-4DBB-BAC3-00EA79E42C59.webp" data-fallback="./images/08563C16-FB4B-4DBB-BAC3-00EA79E42C59.jpg" alt="Chaotic stitched crewneck" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="HEAVYWEIGHT FLEECE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Chaotic stitched crewneck" data-price="LE 890.00" data-reg="LE 990.00" data-img="./images/40844832-1033-45B6-A114-6A2DD3D0F6DA.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -480,8 +481,8 @@
         <article class="product-card reveal-item" data-pid="stripe-longsleeve">
     <div class="product-media">
       
-      <img class="primary" src="./images/star_9-21.jpg" alt="Stripe Longsleeve">
-      <img class="secondary" src="./images/star_9-22.jpg" alt="Stripe Longsleeve">
+      <img class="primary" src="./images/thumbs/star_9-21.webp" alt="Stripe Longsleeve" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star_9-21.jpg'">
+      <img class="secondary" data-src="./images/thumbs/star_9-22.webp" data-fallback="./images/star_9-22.jpg" alt="Stripe Longsleeve" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="BOXY TEE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Stripe Longsleeve" data-price="LE 750.00" data-reg="" data-img="./images/star_9-21.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -494,8 +495,8 @@
 <article class="product-card reveal-item" data-pid="harmony-hub-stitched-polo">
     <div class="product-media">
       <span class="badge-save">Save LE 160.00</span>
-      <img class="primary" src="./images/star_9-51.jpg" alt="Harmony Hub stitched Polo">
-      <img class="secondary" src="./images/DSC03414.jpg" alt="Harmony Hub stitched Polo">
+      <img class="primary" src="./images/thumbs/star_9-51.webp" alt="Harmony Hub stitched Polo" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star_9-51.jpg'">
+      <img class="secondary" data-src="./images/thumbs/DSC03414.webp" data-fallback="./images/DSC03414.jpg" alt="Harmony Hub stitched Polo" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="BOXY TEE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Harmony Hub stitched Polo" data-price="LE 690.00" data-reg="LE 850.00" data-img="./images/star_9-51.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -508,8 +509,8 @@
 <article class="product-card reveal-item" data-pid="3d-thief-of-time-t-shirt">
     <div class="product-media">
       
-      <img class="primary" src="./images/DSC03362.jpg" alt="3D “Thief of time “ T-Shirt">
-      <img class="secondary" src="./images/DSC03360.jpg" alt="3D “Thief of time “ T-Shirt">
+      <img class="primary" src="./images/thumbs/DSC03362.webp" alt="3D “Thief of time “ T-Shirt" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/DSC03362.jpg'">
+      <img class="secondary" data-src="./images/thumbs/DSC03360.webp" data-fallback="./images/DSC03360.jpg" alt="3D “Thief of time “ T-Shirt" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="BOXY TEE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="3D “Thief of time “ T-Shirt" data-price="LE 850.00" data-reg="" data-img="./images/DSC03362.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -522,8 +523,8 @@
 <article class="product-card reveal-item" data-pid="self-love-puff-t-shirt">
     <div class="product-media">
       
-      <img class="primary" src="./images/DSC03291.jpg" alt="Self Love Puff T-Shirt">
-      <img class="secondary" src="./images/DSC03289.jpg" alt="Self Love Puff T-Shirt">
+      <img class="primary" src="./images/thumbs/DSC03291.webp" alt="Self Love Puff T-Shirt" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/DSC03291.jpg'">
+      <img class="secondary" data-src="./images/thumbs/DSC03289.webp" data-fallback="./images/DSC03289.jpg" alt="Self Love Puff T-Shirt" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="BOXY TEE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Self Love Puff T-Shirt" data-price="LE 850.00" data-reg="" data-img="./images/DSC03291.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -536,8 +537,8 @@
 <article class="product-card reveal-item" data-pid="lace-longsleeve">
     <div class="product-media">
       <span class="badge-save">Save LE 150.00</span>
-      <img class="primary" src="./images/star_9-52.jpg" alt="Lace Longsleeve">
-      <img class="secondary" src="./images/star_9-52.jpg" alt="Lace Longsleeve">
+      <img class="primary" src="./images/thumbs/star_9-52.webp" alt="Lace Longsleeve" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star_9-52.jpg'">
+      <img class="secondary" data-src="./images/thumbs/star_9-52.webp" data-fallback="./images/star_9-52.jpg" alt="Lace Longsleeve" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="BOXY TEE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Lace Longsleeve" data-price="LE 650.00" data-reg="LE 800.00" data-img="./images/star_9-52.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -550,8 +551,8 @@
 <article class="product-card reveal-item" data-pid="stripe-tshirt">
     <div class="product-media">
       
-      <img class="primary" src="./images/star_9-9.jpg" alt="Stripe Tshirt">
-      <img class="secondary" src="./images/star_9-10.jpg" alt="Stripe Tshirt">
+      <img class="primary" src="./images/thumbs/star_9-9.webp" alt="Stripe Tshirt" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star_9-9.jpg'">
+      <img class="secondary" data-src="./images/thumbs/star_9-10.webp" data-fallback="./images/star_9-10.jpg" alt="Stripe Tshirt" width="480" height="600" loading="lazy" decoding="async">
       <button class="quick-view-btn" data-cat="BOXY TEE" data-desc="Crafted in heavyweight luxury streetwear fabric with a relaxed boxy drape, reinforced seams, and clean tonal finishing." data-title="Stripe Tshirt" data-price="LE 650.00" data-reg="" data-img="./images/star_9-9.jpg">Quick View</button>
     </div>
     <div class="product-info">
@@ -581,11 +582,11 @@
       </div>
     </div>
     <div class="pieces-grid">
-      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/star9-winter26-piece-jackets.jpg" alt="JACKETS"><span class="piece-name" data-i18n="piece_jackets">جاكيتات</span></a>
-      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/star9-winter26-piece-zip-ups.jpg" alt="ZIP-UPS"><span class="piece-name" data-i18n="piece_zipups">زيب أب</span></a>
-      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/star9-winter26-piece-knitwear.jpg" alt="KNITWEAR"><span class="piece-name" data-i18n="piece_knitwear">تريكو</span></a>
-      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/star9-winter26-piece-sweatshirts.jpg" alt="SWEATSHIRTS"><span class="piece-name" data-i18n="piece_sweatshirts">سويت شيرت</span></a>
-      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/star9-winter26-piece-sweatpants.jpg" alt="SWEATPANTS"><span class="piece-name" data-i18n="piece_sweatpants">سويت بانتس</span></a>
+      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/thumbs/star9-winter26-piece-jackets.webp" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-piece-jackets.jpg'" alt="JACKETS"><span class="piece-name" data-i18n="piece_jackets">جاكيتات</span></a>
+      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/thumbs/star9-winter26-piece-zip-ups.webp" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-piece-zip-ups.jpg'" alt="ZIP-UPS"><span class="piece-name" data-i18n="piece_zipups">زيب أب</span></a>
+      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/thumbs/star9-winter26-piece-knitwear.webp" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-piece-knitwear.jpg'" alt="KNITWEAR"><span class="piece-name" data-i18n="piece_knitwear">تريكو</span></a>
+      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/thumbs/star9-winter26-piece-sweatshirts.webp" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-piece-sweatshirts.jpg'" alt="SWEATSHIRTS"><span class="piece-name" data-i18n="piece_sweatshirts">سويت شيرت</span></a>
+      <a href="#arrivals" class="piece-card reveal-item"><img src="./images/thumbs/star9-winter26-piece-sweatpants.webp" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/star9-winter26-piece-sweatpants.jpg'" alt="SWEATPANTS"><span class="piece-name" data-i18n="piece_sweatpants">سويت بانتس</span></a>
     </div>
   </section>
 

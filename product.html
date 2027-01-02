@@ -58,6 +58,12 @@
     .pd-perks div { background: var(--bg); padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); }
     .pd-related { margin-top: 64px; }
     .pd-related-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 20px; }
+    .pd-related-grid .product-card { width: 100%; min-width: 0; flex: none; }
+    .pd-related-grid .product-media { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 14px; background: var(--surface); }
+    .pd-related-grid .product-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pd-related-grid .product-media img.primary { opacity: 1; position: relative; z-index: 1; }
+    .pd-related-grid .product-media img.secondary { position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity .25s ease; }
+    .pd-related-grid .product-card:hover .product-media img.secondary { opacity: 1; }
     .pd-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #161616; color: #f5f2eb; border: 1px solid var(--gold); padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px; z-index: 1200; opacity: 0; pointer-events: none; transition: all .25s ease; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
     .pd-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     @media (max-width: 900px) {
@@ -136,7 +142,7 @@
       <div class="pd-gallery">
         <div class="pd-main-box">
           <span class="pd-badge" id="pdBadge" style="display:none"></span>
-          <img id="pdMainImg" src="" alt="">
+          <img id="pdMainImg" src="" alt="" width="800" height="1000" fetchpriority="high" decoding="async">
         </div>
         <div class="pd-thumbs" id="pdThumbs"></div>
       </div>
@@ -193,6 +199,7 @@
     <section class="pd-related">
       <h2 id="relHeading" style="margin:0;font-size:22px">موديلات أخرى قد تعجبك</h2>
       <div class="pd-related-grid" id="pdRelated"></div>
+      <div style="text-align:center;margin-top:24px"><button type="button" class="btn-outline" id="relMoreBtn" style="display:none">عرض المزيد</button></div>
     </section>
   </main>
 
@@ -374,21 +381,39 @@
         });
       });
 
-      // Related
-      const rel = catalog.filter((x) => x.id !== p.id && x.visible !== false).slice(0, 4);
-      document.getElementById("pdRelated").innerHTML = rel.map((r) => `
-        <a href="./product.html?id=${encodeURIComponent(r.id)}" class="product-card" style="text-decoration:none;color:inherit;display:block">
-          <div class="product-media">
-            <img class="primary" src="${r.img}" alt="${r.title}">
-            <img class="secondary" src="${r.img2 || r.img}" alt="${r.title}">
-          </div>
-          <div class="product-info">
-            <span class="product-cat">${window.SFPrefs ? window.SFPrefs.translateCat(r.cat) : r.cat}</span>
-            <h3 class="product-title">${r.title}</h3>
-            <div class="product-prices"><span class="price-sale">${fmt(r.price)}</span></div>
-          </div>
-        </a>
-      `).join("");
+      // Related (paginated 8 at a time so hundreds of models never load all at once)
+      const toThumb = (src) => (!src || !src.startsWith("./images/") || src.includes("/thumbs/") || src.includes("/webp/"))
+        ? src
+        : `./images/thumbs/${src.slice("./images/".length).replace(/\.[^.]+$/, "")}.webp`;
+      const rel = catalog.filter((x) => x.id !== p.id && x.visible !== false);
+      let relShown = 8;
+      const relWrap = document.getElementById("pdRelated");
+      const moreBtn = document.getElementById("relMoreBtn");
+      const renderRelated = () => {
+        const slice = rel.slice(0, relShown);
+        relWrap.innerHTML = slice.map((r) => {
+          const safeCat = (r.cat && String(r.cat).toLowerCase() !== "undefined") ? r.cat : "STREETWEAR";
+          const mainSrc = r.img || "./images/superfit-logo.jpg";
+          const thumbSrc = toThumb(mainSrc);
+          return `
+          <a href="./product.html?id=${encodeURIComponent(r.id)}" class="product-card" style="text-decoration:none;color:inherit;display:block">
+            <div class="product-media">
+              <img class="primary" src="${thumbSrc}" alt="${r.title}" width="480" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${mainSrc}'">
+            </div>
+            <div class="product-info">
+              <span class="product-cat">${window.SFPrefs ? window.SFPrefs.translateCat(safeCat) : safeCat}</span>
+              <h3 class="product-title">${r.title}</h3>
+              <div class="product-prices"><span class="price-sale">${fmt(r.price)}</span></div>
+            </div>
+          </a>`;
+        }).join("");
+        if (moreBtn) {
+          moreBtn.style.display = relShown < rel.length ? "inline-flex" : "none";
+          moreBtn.textContent = ar ? `عرض المزيد (${rel.length - relShown})` : `Load More (${rel.length - relShown})`;
+        }
+      };
+      renderRelated();
+      if (moreBtn) moreBtn.onclick = () => { relShown += 8; renderRelated(); };
     }
 
     document.querySelectorAll(".pd-size").forEach((b) => {

@@ -227,57 +227,48 @@ export async function verifyOwnerRole(user) {
   }
 }
 
-const OWNER_SESS_KEY = "superfit_owner_session";
-
-export async function ownerLogin(emailOrUsername, password) {
-  const input = String(emailOrUsername || "").trim();
-  const pass = String(password || "");
-  if (!input || !pass) throw new Error("MISSING_CREDENTIALS");
-
-  // 1. Try Firebase Auth if email or mapped username@superfit.store exists
-  const email = input.includes("@") ? input : `${input.toLowerCase()}@superfit.store`;
-  try {
-    const cred = await signInWithEmailAndPassword(auth, email, pass);
-    const owner = await verifyOwnerRole(cred.user);
-    if (owner) return owner;
-    await signOut(auth).catch(() => {});
-    throw new Error("NOT_OWNER");
-  } catch (e) {
-    if (e && e.message === "NOT_OWNER") throw e;
+export async function ownerLogin(username, password) {
+  const u = String(username || "").trim();
+  const p = String(password || "");
+  if (!u || !p) throw new Error("MISSING_CREDENTIALS");
+  const res = await fetch("./api/auth", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "login", username: u, password: p }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "INVALID_CREDENTIALS");
   }
-
-  // 2. Owner username/password login (admin / 123456)
-  if (input.toLowerCase() === "admin" && pass === "123456") {
-    const sess = { uid: "owner-admin", username: "admin", email: "admin@superfit.store", role: "owner", at: Date.now() };
-    try { sessionStorage.setItem(OWNER_SESS_KEY, JSON.stringify(sess)); } catch {}
-    return sess;
-  }
-
-  throw new Error("INVALID_CREDENTIALS");
-}
-
-export async function sendOwnerPasswordReset(email) {
-  if (!email) throw new Error("MISSING_EMAIL");
-  await sendPasswordResetEmail(auth, email);
+  return data.user;
 }
 
 export async function adminLogout() {
-  try { sessionStorage.removeItem(OWNER_SESS_KEY); sessionStorage.clear(); } catch {}
+  try { sessionStorage.clear(); } catch {}
+  await fetch("./api/auth", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "logout" }),
+  }).catch(() => {});
   await signOut(auth).catch(() => {});
 }
 
 export function watchOwnerSession(cb) {
-  return onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      const owner = await verifyOwnerRole(user);
-      if (owner) { cb(owner); return; }
-    }
-    try {
-      const localSess = JSON.parse(sessionStorage.getItem(OWNER_SESS_KEY) || "null");
-      if (localSess && localSess.role === "owner") { cb(localSess); return; }
-    } catch {}
-    cb(null);
-  });
+  fetch("./api/auth", {
+    method: "GET",
+    credentials: "same-origin",
+    cache: "no-store",
+  })
+    .then(async (res) => {
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => null);
+      return data && data.authenticated && data.user ? data.user : null;
+    })
+    .then((user) => cb(user))
+    .catch(() => cb(null));
+  return () => {};
 }
 
 // ---- Settings ----
@@ -298,7 +289,9 @@ export async function fetchSettings() {
 }
 export async function saveSettings(s) {
   lsSet("superfit_settings", s);
-  try { await setDoc(doc(db, "settings", "store"), cleanObj({ ...s, updatedAt: Date.now() }), { merge: true }); } catch {}
+  const data = cleanObj({ ...s, updatedAt: Date.now() });
+  try { await adminDbCall("set", "settings", "store", data); return; } catch {}
+  try { await setDoc(doc(db, "settings", "store"), data, { merge: true }); } catch {}
 }
 
 // ---- Products ----
@@ -351,12 +344,16 @@ export async function upsertProduct(p) {
   let synced = false;
   let error = "";
   try {
-    // Full document write so old img2 / stale fields are completely overwritten
-    await setDoc(doc(db, "products", clean.id), clean);
+    await adminDbCall("set", "products", clean.id, clean);
     synced = true;
-  } catch (e) {
-    error = e?.code || e?.message || String(e);
-    console.warn("Firestore product sync failed:", error);
+  } catch {
+    try {
+      await setDoc(doc(db, "products", clean.id), clean);
+      synced = true;
+    } catch (e) {
+      error = e?.code || e?.message || String(e);
+      console.warn("Firestore product sync failed:", error);
+    }
   }
   const local = lsGet("superfit_dash_products", []);
   const savedLocal = synced ? clean : { ...clean, localOnly: true };
@@ -371,20 +368,57 @@ export async function removeProduct(id) {
   try { await deleteDoc(doc(db, "products", id)); } catch {}
 }
 
+// ---- Authenticated Backend Admin DB Proxy (/api/admin-db) ----
+async function adminDbCall(op, col, id = "", data = null) {
+  const res = await fetch("./api/admin-db", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ op, col, id, data }),
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || `HTTP_${res.status}`);
+  return out;
+}
+
 // ---- Orders ----
-export async function fetchAllOrders() { try { return await listAll("orders"); } catch { return []; } }
+export async function fetchAllOrders() {
+  try { const r = await adminDbCall("list", "orders"); return r.items || []; } catch (e) {
+    if (String(e.message) === "UNAUTHORIZED") return [];
+  }
+  try { return await listAll("orders"); } catch { return []; }
+}
 export async function patchOrder(id, patch) {
-  try { await setDoc(doc(db, "orders", id), cleanObj({ ...patch, updatedAtMs: Date.now() }), { merge: true }); } catch {}
+  const data = cleanObj({ ...patch, updatedAtMs: Date.now() });
+  try { await adminDbCall("set", "orders", id, data); return; } catch {}
+  try { await setDoc(doc(db, "orders", id), data, { merge: true }); } catch {}
 }
 export async function removeOrder(id) {
+  try { await adminDbCall("delete", "orders", id); return; } catch {}
   try { await deleteDoc(doc(db, "orders", id)); } catch {}
 }
 
 // ---- Customers / newsletter ----
-export async function fetchAllCustomers() { try { return await listAll("customers"); } catch { return []; } }
-export async function removeCustomer(id) { try { await deleteDoc(doc(db, "customers", id)); } catch {} }
-export async function fetchNewsletterList() { try { return await listAll("newsletter"); } catch { return []; } }
-export async function removeNewsletter(id) { try { await deleteDoc(doc(db, "newsletter", id)); } catch {} }
+export async function fetchAllCustomers() {
+  try { const r = await adminDbCall("list", "customers"); return r.items || []; } catch (e) {
+    if (String(e.message) === "UNAUTHORIZED") return [];
+  }
+  try { return await listAll("customers"); } catch { return []; }
+}
+export async function removeCustomer(id) {
+  try { await adminDbCall("delete", "customers", id); return; } catch {}
+  try { await deleteDoc(doc(db, "customers", id)); } catch {}
+}
+export async function fetchNewsletterList() {
+  try { const r = await adminDbCall("list", "newsletter"); return r.items || []; } catch (e) {
+    if (String(e.message) === "UNAUTHORIZED") return [];
+  }
+  try { return await listAll("newsletter"); } catch { return []; }
+}
+export async function removeNewsletter(id) {
+  try { await adminDbCall("delete", "newsletter", id); return; } catch {}
+  try { await deleteDoc(doc(db, "newsletter", id)); } catch {}
+}
 
 // ---- Coupons ----
 export async function fetchCoupons() {
@@ -498,10 +532,10 @@ export async function removeSection(id) {
 // ---- Returns Section Backend PIN & Audit Log ----
 async function callReturnsApi(payload) {
   const user = auth.currentUser;
-  if (!user) throw new Error("UNAUTHORIZED");
-  const idToken = await user.getIdToken();
+  const idToken = user ? await user.getIdToken().catch(() => "") : "";
   const res = await fetch("./api/returns-pin", {
     method: "POST",
+    credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...payload, idToken }),
   });

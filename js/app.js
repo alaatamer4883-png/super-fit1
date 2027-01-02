@@ -80,6 +80,20 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// Defer loading secondary hover images until user hovers or touches the card
+const loadHoverImg = (e) => {
+  const card = e.target.closest?.('.product-card');
+  if (!card) return;
+  const sec = card.querySelector('img.secondary[data-src]');
+  if (sec && !sec.getAttribute('src')) {
+    sec.onerror = () => { if (sec.dataset.fallback && sec.src !== sec.dataset.fallback) sec.src = sec.dataset.fallback; else sec.style.display = 'none'; };
+    sec.src = sec.dataset.src;
+    sec.removeAttribute('data-src');
+  }
+};
+document.addEventListener('pointerenter', loadHoverImg, true);
+document.addEventListener('touchstart', loadHoverImg, { passive: true });
+
 document.querySelectorAll('.shop-outfit-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const item = {
@@ -310,16 +324,19 @@ document.querySelectorAll('#styleFilters .filter-pill').forEach((pill) => {
   });
 });
 
-// Firebase Sync: Catalog, Orders & Newsletter
+// Firebase Sync: Catalog (once per session), Orders & Newsletter
 window.addEventListener('load', () => {
   if (!window.SuperFitFirebase) return;
-  const catalog = [...document.querySelectorAll('.product-card')].map(c => ({
-    cat: (c.querySelector('.product-cat')?.dataset.rawCat || c.querySelector('.product-cat')?.textContent || '').trim(),
-    title: c.querySelector('.product-title')?.textContent.trim() || '',
-    price: c.querySelector('.product-prices')?.textContent.trim() || '',
-    img: c.querySelector('img.primary')?.getAttribute('src') || ''
-  }));
-  window.SuperFitFirebase.syncCatalogSnapshot(catalog);
+  if (!sessionStorage.getItem('sf_cat_synced')) {
+    sessionStorage.setItem('sf_cat_synced', '1');
+    const catalog = [...document.querySelectorAll('.product-card')].map(c => ({
+      cat: (c.querySelector('.product-cat')?.dataset.rawCat || c.querySelector('.product-cat')?.textContent || '').trim(),
+      title: c.querySelector('.product-title')?.textContent.trim() || '',
+      price: c.querySelector('.product-prices')?.textContent.trim() || '',
+      img: c.querySelector('img.primary')?.getAttribute('src') || ''
+    }));
+    window.SuperFitFirebase.syncCatalogSnapshot(catalog);
+  }
 
   document.querySelectorAll('.newsletter-form').forEach((form) => {
     form.addEventListener('submit', async () => {

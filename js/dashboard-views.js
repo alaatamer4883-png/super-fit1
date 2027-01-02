@@ -73,7 +73,7 @@ register("products", (el) => {
   }));
 });
 
-function compress(file, maxW = 720, q = 0.72) {
+function compress(file, maxW = 720, q = 0.78) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onerror = reject;
@@ -84,8 +84,11 @@ function compress(file, maxW = 720, q = 0.72) {
         const sc = Math.min(1, maxW / img.width);
         const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        let out = c.toDataURL("image/jpeg", q);
-        if (out.length > 280000) out = c.toDataURL("image/jpeg", 0.56);
+        let out = c.toDataURL("image/webp", q);
+        if (!out.startsWith("data:image/webp") || out.length > 220000) {
+          out = c.toDataURL("image/webp", 0.62);
+          if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/jpeg", 0.72);
+        }
         resolve(out);
       };
       img.src = r.result;
@@ -338,15 +341,12 @@ register("settings", (el) => {
         <div><button class="btn primary" type="submit" style="padding:12px 28px">${L("حفظ جميع الإعدادات", "Save All Settings")}</button></div>
       </div>
       <div class="grid" style="align-content:start">
-        <div class="card"><h3>${L("أمان حساب المالك (Owner RBAC)", "Owner Account Security")}</h3>
+        <div class="card"><h3>${L("أمان حساب المالك (Backend Session)", "Owner Account Security")}</h3>
           <dl class="kv" style="margin:0 0 14px">
-            <dt>${L("الحساب", "Email")}</dt><dd>${esc(state.user?.email || "-")}</dd>
+            <dt>${L("اسم المستخدم", "Username")}</dt><dd>${esc(state.user?.username || "-")}</dd>
             <dt>${L("الصلاحية", "Role")}</dt><dd><span class="tag ok">${esc(state.user?.role || "owner").toUpperCase()}</span></dd>
           </dl>
-          <div style="display:grid;gap:8px">
-            <button type="button" class="btn primary" id="sendResetBtn" style="width:100%;justify-content:center">${L("إرسال رابط تغيير كلمة المرور", "Send Password Reset Email")}</button>
-          </div>
-          <span class="hint" style="display:block;margin-top:10px">${L("الحساب محمي عبر Firebase Auth وقواعد Firestore، ولا يمكن لأي زائر إنشاء حساب مالك.", "Protected via Firebase Auth & Firestore RBAC rules. Self-signup is disabled.")}</span></div>
+          <span class="hint" style="display:block">${L("التحقق من الدخول والجلسات يتم من الخادم عبر HttpOnly Cookie وتشفير Scrypt، ولا تُخزن أي كلمة مرور في المتصفح.", "Authentication is verified on the server via HttpOnly cookies and Scrypt hashing. No passwords exist in client code.")}</span></div>
         <div class="card"><h3>${L("النسخ الاحتياطي والاستعادة", "Backup & Restore")}</h3>
           <p class="hint" style="margin-top:0">${L("تحميل نسخة احتياطية كاملة للمنتجات والكوبونات والإعدادات والطلبات، أو استعادتها من ملف.", "Download a full backup of products, coupons, settings and orders, or restore from a file.")}</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="bk">&#11015; ${L("تحميل نسخة احتياطية", "Download Backup")}</button><label class="btn" style="cursor:pointer">&#11014; ${L("استعادة نسخة", "Restore")}<input type="file" id="rs" accept=".json" style="display:none"></label></div></div>
@@ -358,14 +358,6 @@ register("settings", (el) => {
       shippingFee: Number($("#sShip").value) || 0, freeShippingOver: Number($("#sFree").value) || 0, currency: $("#sCur").value || "LE", lowStockLevel: Number($("#sLow").value) || 0,
       phone: $("#sPhone").value, whatsapp: $("#sWa").value, email: $("#sMail").value, instagram: $("#sIg").value, tiktok: $("#sTt").value };
     try { await FB.saveSettings(out); state.settings = out; toast(L("تم حفظ الإعدادات بنجاح ✓", "Settings saved ✓")); render(); } catch (err) { fail(err, L("حفظ الإعدادات", "Saving settings")); }
-  });
-  $("#sendResetBtn", el).addEventListener("click", async () => {
-    const email = state.user?.email;
-    if (!email) return toast(L("لا يوجد بريد إلكتروني مسجل", "No email found"), "err");
-    try {
-      await FB.sendOwnerPasswordReset(email);
-      toast(L("تم إرسال رابط تغيير كلمة المرور إلى بريدك الإلكتروني ✓", "Password reset email sent ✓"));
-    } catch (err) { fail(err, L("تغيير كلمة المرور", "Password reset")); }
   });
   $("#bk", el).addEventListener("click", () => download(`superfit-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ version: 1, exportedAt: Date.now(), settings: state.settings, products: state.products, coupons: state.coupons, orders: state.orders, newsletter: state.newsletter }, null, 2), "application/json"));
   $("#rs", el).addEventListener("change", async (e) => {
