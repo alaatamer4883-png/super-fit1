@@ -20,13 +20,22 @@
 <body>
   <div class="loader" id="loader"></div>
 
-  <!-- ===== Auth guard splash (redirects to admin-login.html if not Owner) ===== -->
+  <!-- ===== Auth gate (Username & Password) ===== -->
   <div class="gate" id="gate">
-    <div class="gate-card" style="max-width:380px">
+    <form class="gate-card" id="gateForm">
+      <div class="gate-prefs">
+        <button type="button" class="btn sm" data-theme-toggle>بيج فاتح</button>
+        <button type="button" class="btn sm" data-lang-toggle>EN</button>
+      </div>
       <img class="glogo" src="./images/superfit-wordmark-light.png" alt="Super Fit">
-      <h1 id="gateTitle">جاري التحقق من الصلاحيات...</h1>
-      <p id="gateSub">يتم التأكد من جلسة المالك عبر السيرفر.</p>
-    </div>
+      <h1 id="gateTitle">لوحة تحكم الإدارة</h1>
+      <p id="gateSub">سجّل الدخول لإدارة المتجر والطلبات والمنتجات.</p>
+      <div class="field"><label for="gUser" id="gateUserLbl">اسم المستخدم</label><input id="gUser" type="text" required autocomplete="username" placeholder="اسم المستخدم"></div>
+      <div class="field"><label for="gPass" id="gatePassLbl">كلمة المرور</label><input id="gPass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn primary" style="width:100%;justify-content:center;padding:12px;margin-top:6px" id="gBtn" type="submit">تسجيل الدخول</button>
+      <div class="gate-err" id="gateErr"></div>
+      <div class="gate-note"><a href="./index.html" id="gateBack" style="color:var(--muted)">&rarr; العودة للمتجر</a></div>
+    </form>
   </div>
 
   <!-- ===== App ===== -->
@@ -69,6 +78,7 @@
   <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
   <div class="toasts" id="toasts"></div>
 
-  <script type="module" src="./js/dashboard.js?v=5"></script>
+  <script src="./js/catalog-data.js"></script>
+  <script src="./js/dashboard-bundle.js"></script>
 </body>
 </html>
