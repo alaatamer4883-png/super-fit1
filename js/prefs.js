@@ -373,8 +373,12 @@
   }
 
   function translateCat(cat) {
-    const c = String(cat || "").trim().toUpperCase();
-    return getLang() === "ar" ? (CAT_AR[c] || cat) : cat;
+    const raw = String(cat ?? "").trim();
+    if (!raw || raw.toLowerCase() === "undefined" || raw.toLowerCase() === "null") {
+      return getLang() === "ar" ? "ستريت وير" : "STREETWEAR";
+    }
+    const c = raw.toUpperCase();
+    return getLang() === "ar" ? (CAT_AR[c] || raw) : raw;
   }
 
   function applyTheme(theme) {
@@ -413,7 +417,10 @@
     document.querySelectorAll(".product-card").forEach((card) => {
       const catEl = card.querySelector(".product-cat");
       if (catEl) {
-        if (!catEl.dataset.rawCat) catEl.dataset.rawCat = catEl.textContent.trim();
+        const curText = catEl.textContent.trim();
+        if (!catEl.dataset.rawCat || catEl.dataset.rawCat.toLowerCase() === "undefined") {
+          catEl.dataset.rawCat = (curText && curText.toLowerCase() !== "undefined") ? curText : "STREETWEAR";
+        }
         catEl.textContent = translateCat(catEl.dataset.rawCat);
       }
       const badge = card.querySelector(".badge-save");
